@@ -55,10 +55,10 @@
       .x-dialbox canvas { position: absolute; left: 0; top: 0; }
       .x-key { position: absolute; left: 4px; top: 4px; z-index: 1; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--tx-2); line-height: 1.7; }
       .x-key li { display: flex; align-items: center; gap: 6px; }
-      .x-facetog { display: none; position: absolute; right: 4px; top: 4px; z-index: 1; gap: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--panel); }
-      .x-facetog button { min-height: 40px; padding: 0 14px; border: 0; background: transparent; color: var(--tx-2); font: inherit; font-size: 14px; cursor: pointer; }
-      .x-facetog button[aria-pressed="true"] { background: var(--tx); color: var(--panel); font-weight: 600; }
-      .x-app[data-layout="clock"] .x-facetog { display: flex; }
+      .x-facetog { display: none; position: absolute; right: 2px; top: 2px; z-index: 1; padding: 0; color: inherit; }
+      .x-facetog svg { display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+      .x-facetog[aria-pressed="false"] .x-zplus { display: none; }
+      .x-app[data-layout="clock"] .x-facetog { display: block; }
       .x-sw { display: inline-block; height: 4px; border-radius: 2px; box-shadow: 0 0 0 2px #120c06; }
       .x-sw-m { width: 22px; background: #ffffff; }
       .x-sw-s { width: 12px; height: 6px; border-radius: 3px; background: #f2c230; }
@@ -378,7 +378,7 @@
           </div>
         </div>
         <p class="x-phase">Based on Leith standard port</p>
-        <div class="x-dialbox" id="dialBox"><div class="x-facetog" id="faceTog" role="group" aria-label="Clock face"><button type="button" data-face="local" id="faceLocal" aria-pressed="true">Gullane</button><button type="button" data-face="el" aria-pressed="false">East Lothian</button></div><ul class="x-key" id="dialKey" aria-hidden="true"><li><span class="x-sw x-sw-m"></span>Moon</li><li><span class="x-sw x-sw-s"></span>Sun</li></ul><canvas id="dial" role="img" aria-label="Tide clock dial on Charlie's laser-cut Gullane face: a map of Gullane and Aberlady, HIGH WATER at the top, LOW WATER at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water."></canvas></div>
+        <div class="x-dialbox" id="dialBox"><button type="button" class="x-info x-facetog" id="faceTog" aria-pressed="false" aria-label="Show the East Lothian face" title="East Lothian face"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.3 15.3L21 21M7.5 10.5h6" /><path class="x-zplus" d="M10.5 7.5v6" /></svg></button><ul class="x-key" id="dialKey" aria-hidden="true"><li><span class="x-sw x-sw-m"></span>Moon</li><li><span class="x-sw x-sw-s"></span>Sun</li></ul><canvas id="dial" role="img" aria-label="Tide clock dial on Charlie's laser-cut Gullane face: a map of Gullane and Aberlady, HIGH WATER at the top, LOW WATER at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water."></canvas></div>
         <p class="x-phase" id="phase">&nbsp;</p>
         <p class="x-setrow"><button type="button" class="x-opt x-setbtn" id="setClockBtn" aria-haspopup="dialog">Set your clock</button></p>
         <div class="x-panel">
@@ -1107,12 +1107,10 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         // the main dial: East Lothian face when chosen on the clock dominant page, otherwise the location's own face
         function dialKey() { return CFG.layout === "clock" && CFG.dialFace === "el" ? "el" : faceKey(st.loc); }
         function syncFaceTog() {
-          var tg = document.getElementById("faceTog"); if (!tg) return;
-          var loc = document.getElementById("faceLocal"); if (loc) loc.textContent = FACES[faceKey(st.loc)].name;
-          Array.prototype.forEach.call(tg.querySelectorAll("[data-face]"), function (b) {
-            var on = b.getAttribute("data-face") === (CFG.dialFace === "el" ? "el" : "local");
-            if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on));
-          });
+          var b = document.getElementById("faceTog"); if (!b) return;
+          var el = CFG.dialFace === "el", lab = el ? "Show the " + FACES[faceKey(st.loc)].name + " face" : "Show the East Lothian face";
+          if (b.getAttribute("aria-pressed") !== String(el)) b.setAttribute("aria-pressed", String(el));
+          if (b.getAttribute("aria-label") !== lab) { b.setAttribute("aria-label", lab); b.setAttribute("title", lab.replace("Show the ", "")); }
         }
         var facePaths = {}, faceImgs = {}, faceImgN = 0;
         // Path2D per face, built on first use; null where Path2D or SVG path strings are unsupported
@@ -2565,14 +2563,12 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
 
         /* Clock face toggle on the clock dominant page: local face or East Lothian, remembered like a setting */
         section("face toggle", function () {
-          Array.prototype.forEach.call(document.querySelectorAll("#faceTog [data-face]"), function (b) {
-            b.addEventListener("click", function () {
-              try {
-                CFG.dialFace = b.getAttribute("data-face") === "el" ? "el" : "local";
-                storeCfg(CFG); syncFaceTog();
-                dirty = true; lastDraw = -1e9;
-              } catch (e) { report("face toggle", e); }
-            });
+          $("faceTog").addEventListener("click", function () {
+            try {
+              CFG.dialFace = CFG.dialFace === "el" ? "local" : "el";
+              storeCfg(CFG); syncFaceTog();
+              dirty = true; lastDraw = -1e9;
+            } catch (e) { report("face toggle", e); }
           });
           syncFaceTog();
         });
