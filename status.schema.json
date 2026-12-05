@@ -28,7 +28,11 @@
       "total_min_48h": {"type": "number"}, "last_transmitted_utc": {"type": ["string", "null"]},
       "receiving_water": {"type": "string"}, "local_authority": {"type": ["string", "null"]},
       "lat": {"type": ["number", "null"]}, "lon": {"type": ["number", "null"]},
-      "tracked": {"type": "boolean"}}}},
+      "tracked": {"type": "boolean"},
+      "events": {"type": "array", "description": "Recent spills, oldest first: ongoing ones and those that ended in the last 72 h. Built from the feed's current and previous event merged with the events in the previous status.json. Optional: older files lack it.",
+        "items": {"type": "object", "required": ["start_utc", "end_utc", "ongoing"], "properties": {
+          "start_utc": {"type": "string"}, "end_utc": {"type": ["string", "null"], "description": "null while ongoing or if the end was never reported"},
+          "ongoing": {"type": "boolean"}, "end_estimated": {"type": "boolean", "description": "true when the end was capped at the next spill's start"}}}}}}},
     "warnings": {"type": "array", "items": {"type": "object", "properties": {
       "level": {"enum": ["yellow", "amber", "red", ""]}, "type": {"type": "string"},
       "title": {"type": "string"}, "areas": {"type": "array", "items": {"type": "string"}},

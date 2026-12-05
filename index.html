@@ -192,6 +192,7 @@
       .x-dot { position: relative; display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; background: #6b7280; color: #6b7280; }
       .x-dot[data-c="red"] { background: #e5484d; color: #e5484d; box-shadow: 0 0 8px 2px rgba(229, 72, 77, .55); -webkit-animation: x-pulse 2s ease-in-out infinite; animation: x-pulse 2s ease-in-out infinite; }
       .x-dot[data-c="amber"] { background: #f5a524; color: #f5a524; box-shadow: 0 0 8px 2px rgba(245, 165, 36, .5); }
+      .x-dot[data-c="yellow"] { background: #f2e33a; color: #f2e33a; box-shadow: 0 0 0 2px rgba(242, 227, 58, .25); }
       .x-dot[data-c="green"] { background: #30a46c; color: #30a46c; }
       .x-dot[data-ring="true"]::after { content: ""; position: absolute; left: -5px; top: -5px; right: -5px; bottom: -5px; border: 2px dashed currentColor; border-radius: 50%; }
       .x-dot--big { width: 28px; height: 28px; }
@@ -210,12 +211,25 @@
       .x-of { min-width: 680px; }
       .x-st[data-c="red"] { color: #e5484d; font-weight: 600; }
       .x-st[data-c="amber"] { color: #f5a524; font-weight: 600; }
+      .x-st[data-c="yellow"] { color: #f2e33a; font-weight: 600; }
       .x-st[data-c="green"] { color: #30a46c; }
       .x-st[data-c="grey"] { color: var(--tx-2); }
       .x-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; background: #6b7280; color: #fff; }
       .x-badge[data-lv="yellow"] { background: #f5d90a; color: #1a1a1a; }
       .x-badge[data-lv="amber"] { background: #f5a524; color: #1a1a1a; }
       .x-badge[data-lv="red"] { background: #e5484d; color: #fff; }
+      /* Recent spills and tide risk (detail page) */
+      .x-spills { list-style: none; }
+      .x-spills li { padding: 6px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
+      .x-spills li:first-child { border-top: 0; }
+      .x-spills li small { display: block; color: var(--tx-2); font-size: 12px; margin-top: 2px; }
+      .x-spills li.x-dim { color: var(--tx-2); }
+      .x-spills h4 { font-size: 13px; font-weight: 600; color: var(--tx-2); margin: 10px 0 2px; }
+      .x-spills h4 small { font-weight: 400; }
+      .x-chip { display: inline-block; min-width: 54px; text-align: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; background: #4b5563; color: #fff; }
+      .x-chip[data-c="red"] { background: #e5484d; color: #fff; }
+      .x-chip[data-c="amber"] { background: #f5a524; color: #1a1a1a; }
+      .x-chip[data-c="yellow"] { background: #f2e33a; color: #1a1a1a; }
       .x-wl { list-style: none; }
       .x-wl li { padding: 8px 0; border-top: 1px solid var(--line-2); font-size: 14px; }
       .x-wl li:first-child { border-top: 0; }
@@ -228,6 +242,39 @@
       .x-dvrows .x-row dd { white-space: normal; text-align: right; font-weight: 500; word-break: break-word; }
       .x-dvrows .x-row dt { white-space: normal; }
       .x-dvmsg { font-size: 13px; color: var(--tx-2); margin-top: 6px; }
+      /* Clock dominant layout (Settings → Display, or the Clock view button): a big dial, a small tide graph,
+         the location buttons with their lights, the height and the clock. The Standard layout above is untouched. */
+      .x-layicon { display: none; }
+      .x-layset { width: 44px; padding: 0; vertical-align: top; }
+      .x-layset svg, .x-layicon svg { display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; }
+      .x-app[data-layout="clock"] {
+        display: grid; gap: 10px 16px;
+        grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "seg side" "dial side";
+      }
+      .x-app[data-layout="clock"] .x-left { display: contents; }
+      .x-app[data-layout="clock"] .x-left > * { display: none; }
+      .x-app[data-layout="clock"] .x-left > .x-seg { display: flex; grid-area: seg; }
+      .x-app[data-layout="clock"] .x-left > .x-dialbox { display: block; grid-area: dial; height: auto; min-height: 0; }
+      .x-app[data-layout="clock"] .x-right { grid-area: side; height: auto; min-height: 0; }
+      .x-app[data-layout="clock"] .x-foot, .x-app[data-layout="clock"] .x-cap { display: none; }
+      .x-app[data-layout="clock"] .x-layicon { display: inline-block; }
+      .x-app[data-layout="clock"] .x-top { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+      .x-app[data-layout="clock"] .x-clock { text-align: left; justify-content: space-between; }
+      .x-app[data-layout="clock"] .x-clock p { font-size: 24px; min-width: 0; }
+      .x-app[data-layout="clock"] .x-right > .x-wave { flex: 1 1 0%; height: auto; min-height: 160px; padding: 6px 8px; }
+      .x-app[data-layout="clock"] .x-wavebox { flex: 1 1 0%; height: auto; min-height: 120px; margin-top: 0; }
+      @media (orientation: portrait) {
+        .x-app[data-layout="clock"] {
+          grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) minmax(170px, 24%);
+          grid-template-areas: "seg" "top" "dial" "wave";
+        }
+        .x-app[data-layout="clock"] .x-right { display: contents; }
+        .x-app[data-layout="clock"] .x-top { grid-area: top; flex-direction: row; align-items: flex-start; }
+        .x-app[data-layout="clock"] .x-clock { text-align: right; }
+        .x-app[data-layout="clock"] .x-right > .x-wave { grid-area: wave; min-height: 0; }
+        .x-app[data-layout="clock"] .x-wavebox { min-height: 0; }
+      }
       /* Narrow portrait screens only: stack the columns and let the app scroll. The landscape kiosk is unchanged. */
       @media (max-width: 700px) {
         .x-app { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -311,7 +358,7 @@
       })();
     </script>
     <div class="x-app" id="app">
-      <div class="x-left">
+      <div class="x-left" id="leftCol">
         <div class="x-seg" role="group" aria-label="Location">
           <div class="x-locw">
             <button type="button" class="x-opt" data-loc="gullane" aria-pressed="true"><span class="x-locname">Gullane</span></button>
@@ -325,7 +372,7 @@
         <p class="x-phase">Based on Leith standard port</p>
         <div class="x-dialbox" id="dialBox"><ul class="x-key" id="dialKey" aria-hidden="true"><li><span class="x-sw x-sw-m"></span>Moon</li><li><span class="x-sw x-sw-s"></span>Sun</li></ul><canvas id="dial" role="img" aria-label="Tide clock dial on Charlie's laser-cut Gullane face: a map of Gullane and Aberlady, HIGH WATER at the top, LOW WATER at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water."></canvas></div>
         <p class="x-phase" id="phase">&nbsp;</p>
-        <p class="x-setrow"><button type="button" class="x-opt x-setbtn" id="setClockBtn" aria-haspopup="dialog">Set your clock</button></p>
+        <p class="x-setrow"><button type="button" class="x-opt x-setbtn" id="setClockBtn" aria-haspopup="dialog">Set your clock</button> <button type="button" class="x-opt x-setbtn x-layset" id="layoutBtn" data-layout-to="clock" aria-label="Switch to the clock dominant layout" title="Clock dominant layout"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="9.5" r="6.5" /><path d="M2.5 20.5q2.4-2.6 4.75 0t4.75 0t4.75 0t4.75 0" /></svg></button></p>
         <div class="x-panel">
           <p class="x-h">Offsets</p>
           <div class="x-offs">
@@ -362,6 +409,7 @@
             <div class="x-btns">
               <button type="button" class="x-info" id="infoBtn" aria-label="About this clock, settings and caution" aria-haspopup="dialog">ⓘ</button>
               <button type="button" class="x-info" id="gearBtn" aria-label="Settings" aria-haspopup="dialog">⚙</button>
+              <button type="button" class="x-info x-layicon" id="layoutBtn2" data-layout-to="standard" aria-label="Switch to the standard layout"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="7" height="15" rx="1.5" /><rect x="12.5" y="4.5" width="8.5" height="5.5" rx="1.5" /><rect x="12.5" y="12.5" width="8.5" height="7" rx="1.5" /></svg></button>
             </div>
           </div>
         </div>
@@ -484,7 +532,9 @@
         "use strict";
         // Defaults: edit here, or use Settings on the page
         var DEFAULTS = {
-          amberHoursAfterOverflow: 48,
+          amberHoursAfterOverflow: 48, // amber wait: hours after a HIGH-risk spill ends
+          yellowHoursAfterOverflow: 24, // yellow wait: hours after a LOW-risk spill ends
+          hwLeadH: 2, // high-water lead: high-risk windows open this many hours before high water (west) or low water (east)
           waveAmberM: 1.0, // wave or swell height threshold, metres
           waveLookaheadH: 3, // hours ahead checked for waves
           warningLevels: { yellow: true, amber: true, red: true },
@@ -497,7 +547,7 @@
           waveRefreshMin: 30,
           graphMode: "envelope", // wave chart extras: "envelope" (spring–neap envelope) or "hands" (one hand and two hands)
           sunHandShiftMin: 0, // moves only the Sun hand on the dial and its "HW at 03:11 and 15:11 GMT" text
-          clockMovement: "clockwise", // the real clock's movement: "clockwise" or "anticlockwise"; mirrors only the small Set your clock dials
+          layout: "standard", // main screen: "standard" (everything) or "clock" (clock dominant: big dial, small tide graph, location and lights)
           dailyReload: "03:30",
           // dtMin / hwCut: Fidra secondary-port differences from Leith (HW time, high-water height reduction)
           locations: {
@@ -515,6 +565,21 @@
         // GitHub Pages copy; lets the Hark-hosted fallback page read the same data
         var STATUS_FALLBACK_URL = "https://charlie001002.github.io/tide-clock/status.json";
         var CFG_KEY = "tideClockConfig.v1";
+
+        /* ===== Spill tide risk: EDITABLE TABLE =====
+           Which high-risk window each North Berwick overflow uses (asset name as in the Scottish Water feed, any case).
+             "west" = west of West Beach: HIGH risk from hwLeadH (2 h) before high water until low water
+             "east" = east of West Beach: HIGH risk from hwLeadH (2 h) before low water until high water
+           Gullane overflows always use the "west" window. West Beach runs west from the harbour (its east end, lon −2.7187)
+           to about lon −2.728 (SEPA North Berwick (West) bathing water, NT 54760 85613). Longitudes are the feed's discharge points. */
+        var SPILL_SIDE = {
+          "NORTH BERWICK WESTER DUNES WWPS CSO": "west",   // lon −2.7541: about 1.6 km west of West Beach's west end (West Links)
+          "NORTH BERWICK, FIDRA SPS CSO": "west",          // lon −2.7351: about 450 m west of West Beach's west end (near Point Garry)
+          "NORTH BERWICK, 1 MELBOURNE ROAD CSO": "east",   // lon −2.7153: about 200 m east of the harbour, the east end of West Beach
+          "NORTH BERWICK, TANTALLON TERRACE CSO": "east"   // lon −2.6969: Milsey Bay, about 1.4 km east of the harbour
+        };
+        // North Berwick overflows not in the table are placed by the feed's longitude; between these two they sit on West Beach itself
+        var WEST_BEACH = { westEndLon: -2.728, harbourLon: -2.7187 };
         function clone(o) { return JSON.parse(JSON.stringify(o)); }
         function isObj(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
         function finite(v) { return typeof v === "number" && isFinite(v); }
@@ -523,7 +588,7 @@
         var RANGE = {
           lat: [-90, 90], marineLat: [-90, 90], lon: [-180, 180], marineLon: [-180, 180],
           pressureFallbackHpa: [870, 1090], dtMin: [-720, 720], sunHandShiftMin: [-720, 720], hwCut: [-5, 5],
-          amberHoursAfterOverflow: [0, 1000], waveAmberM: [0, 30], waveLookaheadH: [0, 72], warningLeadH: [0, 168],
+          amberHoursAfterOverflow: [0, 1000], yellowHoursAfterOverflow: [0, 1000], hwLeadH: [0, 6], waveAmberM: [0, 30], waveLookaheadH: [0, 72], warningLeadH: [0, 168],
           statusRefreshMin: [1, 1440], pressureRefreshMin: [1, 1440], waveRefreshMin: [1, 1440],
           statusStaleH: [0.1, 168], pressureStaleH: [0.1, 168]
         };
@@ -535,7 +600,7 @@
           if (typeof v !== "string") return false;
           if (key === "dailyReload") return toMin(v) >= 0;
           if (key === "graphMode") return v === "envelope" || v === "hands";
-          if (key === "clockMovement") return v === "clockwise" || v === "anticlockwise";
+          if (key === "layout") return v === "standard" || v === "clock";
           return EMPTY_OK[key] ? true : v.trim() !== "";
         }
         // one marker, or null if it is unusable
@@ -1079,11 +1144,10 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y);
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke();
         }
-        /* A face of radius R px (the 224 mm square's half) with both hands; mirror turns the hands anticlockwise */
-        function drawFace(ctx, cx, cy, R, key, thS, thM, dpr, mirror) {
+        /* A face of radius R px (the 224 mm square's half) with both hands, turning clockwise */
+        function drawFace(ctx, cx, cy, R, key, thS, thM, dpr) {
           var mm = R / 112, img = faceImg(key, Math.max(1, Math.round(2 * R * dpr)));
           if (img) ctx.drawImage(img, cx - R, cy - R, 2 * R, 2 * R);
-          if (mirror) { thS = -thS; thM = -thM; }
           var edge = Math.max(1.5, EDGE_MM * mm);
           ctx.lineCap = "round";
           // Moon hand first, so the Sun hand sits in front of it
@@ -1101,7 +1165,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           // Moon hand = angle.M2, Sun hand = angle.S2: 0° straight up is that hand's high water, clockwise
           // Sun hand shift (settings): the S2 hand turns 0.5° per minute, so a later HW means a smaller angle
           var thS = t.s2 - 0.5 * CFG.sunHandShiftMin, thM = t.m2;
-          var d = drawFace(ctx, cx, cy, s / 2 - 1, faceKey(st.loc), thS, thM, dz.dpr, false);
+          var d = drawFace(ctx, cx, cy, s / 2 - 1, faceKey(st.loc), thS, thM, dz.dpr);
           // hand names are in the key beside the dial (#dialKey), not on the face
         }
         function dialAria() {
@@ -1147,19 +1211,15 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           if (!c || c.key !== key || (c.list.length ? c.list[0].t <= now : now - c.at > HOUR)) setCache = c = { key: key, at: now, list: findSetTimes(now) };
           return c.list;
         }
-        function setMirror() {
-          var el = svBody && svBody.querySelector('[data-k="clockMovement"]');
-          return (el ? el.value : CFG.clockMovement) === "anticlockwise";
-        }
         function drawSetDials(now) {
-          var a = dialAngles(now), mir = setMirror(), dpr = Math.min(2, window.devicePixelRatio || 1);
+          var a = dialAngles(now), dpr = Math.min(2, window.devicePixelRatio || 1);
           [["svDialLoc", faceKey(st.loc)], ["svDialEl", "el"]].forEach(function (p) {
             var cv = $(p[0]), ctx = cv && cv.getContext ? cv.getContext("2d") : null;
             if (!ctx) return;
             var css = Math.max(60, Math.floor(cv.clientWidth || 160)), px = Math.round(css * dpr);
             if (cv.width !== px) { cv.width = px; cv.height = px; }
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, css, css);
-            drawFace(ctx, css / 2, css / 2, css / 2 - 1, p[1], a.s, a.m, dpr, mir);
+            drawFace(ctx, css / 2, css / 2, css / 2 - 1, p[1], a.s, a.m, dpr);
           });
         }
         function setClockHtml() {
@@ -1177,13 +1237,19 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             "Those positions are much easier to line up by eye than an in-between angle. The next good times are listed below.</p>" +
             '<p class="x-note">On these faces 12 is high water and 6 is low water; 3 and 9 are half-tide. Moon hand white, Sun hand yellow. ' +
             "Times are for " + esc(LOCS[st.loc].name) + " with the saved settings (Sun hand shift included): both hands within " + SET_TOL + "° of a mark, 08:00 to 21:00, next " + SET_DAYS + " days.</p>" +
-            grid(sel("clockMovement", "Real clock movement", [["clockwise", "Clockwise"], ["anticlockwise", "Anticlockwise"]])) +
-            '<p class="x-note">Real clock movement turns the hands the other way on these two small dials only, to match a movement that runs anticlockwise; ' +
-            "the main dial always turns clockwise. High water stays at the top, and the times below are the same either way.</p>" +
             '<ul class="x-list x-settimes">' + (li || '<li class="x-empty">No moment in the next ' + SET_DAYS + " days has both hands on a mark between 08:00 and 21:00.</li>") + "</ul>" +
             '<p class="x-note">Faces: map data © OpenStreetMap contributors, ODbL.</p>';
         }
 
+        /* Main screen layout: "standard" (the full page) or "clock" (clock dominant). Only CSS changes; the same
+           canvases and drawing code serve both, re-fitted to their new boxes. */
+        function isClockLayout() { return CFG.layout === "clock"; }
+        function applyLayout() {
+          var app = $("app"), want = isClockLayout() ? "clock" : "standard";
+          if (app && app.getAttribute("data-layout") !== want) app.setAttribute("data-layout", want);
+          dirty = true; lastDraw = -1e9;
+          if (dialCv) resize();
+        }
         /* Reference labels: does a 14px-tall label box at [x1,x2] x [y1,y1+14] touch a turning-point label or the "now" label? */
         var LAB_H = 14, DASH_SUBS = [6, 4], NO_DASH = [];
         function refHits(now, x1, x2, y1, x0, sx, sy, L, R, B) {
@@ -1245,13 +1311,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         /* Wave: past on the left, future on the right, drifting left past the central Now line */
         function drawWave(now) {
           if (!wctx || !yLab.length) return;
-          var ctx = wctx, w = wz.w, h = wz.h;
+          var ctx = wctx, w = wz.w, h = wz.h, compact = isClockLayout();
           var L = 44, R = w - 10, T = 22, B = h - 28, pw = R - L, ph = B - T, top = wave.top, i, x, y;
           ctx.clearRect(0, 0, w, h);
           if (pw < 40 || ph < 40) return;
           var sx = pw / (2 * WIN), sy = ph / top, x0 = L + pw / 2;
           ctx.font = F12; ctx.textBaseline = "middle"; ctx.textAlign = "right"; ctx.lineWidth = 1;
+          // clock dominant: a metre line every 2 m when the graph is short
+          var yStep = compact && sy < 24 ? 2 : 1;
           for (i = 0; i <= top; i++) {
+            if (i % yStep) continue;
             y = Math.round(B - i * sy) + 0.5;
             ctx.strokeStyle = i === 0 ? C.axis : C.grid;
             ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke();
@@ -1259,6 +1328,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           }
           ctx.textAlign = "center"; ctx.textBaseline = "top";
           for (i = 0; i < X_TICKS.length; i++) {
+            if (compact && pw < 420 && i % 3) continue; // narrow: −6 h, now, +6 h only
             ctx.font = i === 3 ? F13B : F12; ctx.fillStyle = i === 3 ? C.tx : C.tx2;
             ctx.fillText(X_LABS[i], x0 + X_TICKS[i] * sx, B + 8);
           }
@@ -1269,7 +1339,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           // reference markers (Charlie's estimates), above the grid and behind the curves
           // bands label on the right, lines on the left; each label avoids the ones placed before it
           pbN = 0;
-          for (var mi = 0; mi < MK.length; mi++) {
+          for (var mi = 0; mi < (compact ? 0 : MK.length); mi++) {
             var mk = MK[mi], ly;
             if (mk.band) {
               var yLo = B - mk.lo * sy, yHi = B - mk.hi * sy;
@@ -1343,6 +1413,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             if (hx < -WIN || hx > WIN) continue;
             x = x0 + hx * sx; y = B - (turnA[i] + wave.pr) * sy;
             ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 2 * Math.PI); ctx.fillStyle = C.tx; ctx.fill();
+            if (compact) continue; // clock dominant: dots only, no labels
             var hw2 = turnW[i] / 2, lx = x < L + hw2 ? L + hw2 : x > R - hw2 ? R - hw2 : x;
             ctx.textBaseline = turnHW[i] ? "bottom" : "top";
             ctx.fillStyle = C.tx2; ctx.fillText(turnLab[i], lx, turnHW[i] ? y - 7 : y + 7);
@@ -1352,6 +1423,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           y = B - shownTotal * sy;
           ctx.beginPath(); ctx.arc(x0, y, 6, 0, 2 * Math.PI);
           ctx.fillStyle = C.tx; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.bg; ctx.stroke();
+          if (compact) return; // the height is in the headline above
           ctx.font = F14B; ctx.textBaseline = "bottom"; ctx.fillStyle = C.tx;
           ctx.textAlign = st.rising ? "right" : "left";
           ctx.fillText(nowLab, st.rising ? x0 - 10 : x0 + 10, y - 8);
@@ -1508,6 +1580,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               if (L && L.name && n.textContent !== L.name) n.textContent = L.name;
             });
             prepMarkers();
+            applyLayout();
             resetDailyReload();
             var cur = LOCS[st.loc];
             if (cfgApplied) restartPressure(plat !== null && (cur.lat !== plat || cur.lon !== plon));
@@ -1757,27 +1830,158 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         }
         function mTxt(v) { return (Math.round(v * 10) / 10).toFixed(1) + " m"; }
 
+        /* ===== Spill tide risk =====
+           Each spill (start to end, or start to now while ongoing) is HIGH risk if any part of it falls inside its
+           overflow's high-risk window, otherwise LOW risk. Tide times come from the same Leith engine as the clock,
+           shifted by that location's HW time difference (dtMin). */
+        function spillSide(loc, name, row) {
+          if (loc !== "nb") return { side: "west", why: "Gullane outflow" };
+          var k = norm(name);
+          for (var key in SPILL_SIDE) if (Object.prototype.hasOwnProperty.call(SPILL_SIDE, key) && norm(key) === k) {
+            var v = SPILL_SIDE[key] === "east" ? "east" : "west";
+            return { side: v, why: v + " of West Beach" };
+          }
+          var lon = row && finite(row.lon) ? row.lon : null;
+          if (lon !== null && lon <= WEST_BEACH.westEndLon) return { side: "west", why: "west of West Beach (by its position)" };
+          if (lon !== null && lon >= WEST_BEACH.harbourLon) return { side: "east", why: "east of West Beach (by its position)" };
+          return { side: "both", why: "side of West Beach unknown, so every spill counts as high risk" };
+        }
+        function sideRule(side) {
+          var L = r2(CFG.hwLeadH) + " h";
+          if (side === "east") return "high risk from " + L + " before low water until high water";
+          if (side === "both") return "high risk at any state of tide";
+          return "high risk from " + L + " before high water until low water";
+        }
+        // HW / LW for one location between a and b: [{ t, hw }]
+        function locTurns(loc, a, b) {
+          var L = LOCS[loc], shift = (L && finite(L.dtMin) ? L.dtMin : 0) * MIN, out = [];
+          function sl(ms) { return tideLeith(ms + 30000 - shift).total - tideLeith(ms - 30000 - shift).total; }
+          var step = 10 * MIN, x = a, sx = sl(x);
+          for (var y = a + step; y <= b + step; y += step) {
+            var sy = sl(y);
+            if ((sx > 0 && sy <= 0) || (sx < 0 && sy >= 0)) {
+              var lo = x, hi = y, sll = sx;
+              for (var i = 0; i < 18; i++) { var mid = (lo + hi) / 2, sm = sl(mid); if (sm > 0 === sll > 0) { lo = mid; sll = sm; } else hi = mid; }
+              out.push({ t: (lo + hi) / 2, hw: sx > 0 });
+            }
+            x = y; sx = sy;
+          }
+          return out;
+        }
+        var riskCache = {}, riskCacheN = 0;
+        // { high, phases: ["incoming", ...], turns, why }
+        function classifySpill(loc, side, s, e) {
+          var key = loc + "|" + side + "|" + Math.round(s / MIN) + "|" + Math.round(e / MIN) + "|" + CFG.hwLeadH + "|" + (LOCS[loc] && LOCS[loc].dtMin);
+          if (riskCache[key]) return riskCache[key];
+          if (riskCacheN > 400) { riskCache = {}; riskCacheN = 0; }
+          var turns = locTurns(loc, s - 14 * HOUR, e + 14 * HOUR), lead = CFG.hwLeadH * HOUR;
+          var high = side === "both", phases = [], why = "", i;
+          for (i = 0; i + 1 < turns.length; i++) {
+            var a = turns[i], b = turns[i + 1];
+            if (b.t < s || a.t > e) continue;
+            var ph = a.hw ? "outgoing" : "incoming";
+            if (phases[phases.length - 1] !== ph) phases.push(ph);
+            var w0, w1, wtxt;
+            if (side === "east") {
+              if (ph === "incoming") { w0 = a.t; w1 = b.t; wtxt = "incoming tide, after low water at " + hm(a.t); }
+              else { w0 = Math.max(a.t, b.t - lead); w1 = b.t; wtxt = "within " + r2(CFG.hwLeadH) + " h before low water at " + hm(b.t); }
+            } else {
+              if (ph === "outgoing") { w0 = a.t; w1 = b.t; wtxt = "outgoing tide, after high water at " + hm(a.t); }
+              else { w0 = Math.max(a.t, b.t - lead); w1 = b.t; wtxt = "within " + r2(CFG.hwLeadH) + " h before high water at " + hm(b.t); }
+            }
+            if (side !== "both" && s <= w1 && e >= w0 && !high) { high = true; why = wtxt; }
+          }
+          var near = [];
+          for (i = 0; i < turns.length; i++) if (turns[i].t > s - 7 * HOUR && turns[i].t < e + 7 * HOUR) near.push(turns[i]);
+          riskCacheN++;
+          return (riskCache[key] = { high: high, phases: phases, turns: near, why: why });
+        }
+        function phaseTxt(ph) {
+          if (!ph.length) return "";
+          if (ph.length === 1) return "on the " + ph[0] + " tide";
+          if (ph.length === 2) return "on the " + ph[0] + " then " + ph[1] + " tide";
+          return "over " + (ph.length - 1) + " tide turns, starting on the " + ph[0] + " tide";
+        }
+        // "03:10" today, "Thu 03:10" another day
+        function dayHm(ms, now) {
+          if (dayKey(ms) === dayKey(now)) return hm(ms);
+          return fmt(fDM, ms, function (d) { return d.toDateString().slice(0, 3); }).replace(/,/g, "").split(" ")[0] + " " + hm(ms);
+        }
+        /* Spills for one feed row, oldest first: [{ s, e (null = ongoing or not reported), ongoing, est }].
+           Uses "events" when status.json has it; the current and previous event fields work with an older status.json. */
+        function spillsOf(row) {
+          var list = [], code = String(row.status_code || "").toUpperCase();
+          var isOF = code === "OF" || /^OF/.test(String(row.status || "").toUpperCase());
+          function add(s, e, ongoing, est) {
+            s = iso(s); if (s === null) return;
+            e = ongoing ? null : iso(e);
+            for (var i = 0; i < list.length; i++) {
+              if (Math.abs(list[i].s - s) < MIN) {
+                if (!list[i].ongoing && list[i].e === null && e !== null) { list[i].e = e; list[i].est = !!est; }
+                return;
+              }
+            }
+            list.push({ s: s, e: e, ongoing: !!ongoing, est: !!est });
+          }
+          add(row.start_utc, row.end_utc, isOF, false);
+          if (Array.isArray(row.events)) for (var i = 0; i < row.events.length; i++) {
+            var ev = row.events[i];
+            if (isObj(ev)) add(ev.start_utc, ev.end_utc, ev.ongoing === true && isOF && ev.start_utc === row.start_utc, ev.end_estimated === true);
+          }
+          add(row.prev_start_utc, row.prev_end_utc, false, false);
+          list.sort(function (a, b) { return a.s - b.s; });
+          return { list: list, ofNoStart: isOF && iso(row.start_utc) === null };
+        }
+        /* One spill judged now: { colour (red/amber/yellow/"" = no longer counts), high, line, until } */
+        function judgeSpill(loc, side, sp, now, gen) {
+          var endKnown = sp.e !== null, end = sp.ongoing ? now : endKnown ? sp.e : (gen !== null ? Math.max(gen, sp.s) : now);
+          var c = classifySpill(loc, side, sp.s, Math.max(sp.s, Math.min(end, now)));
+          var risk = c.high ? "High risk" : "Low risk", colour = "", until = null;
+          var span = sp.ongoing ? "spill since " + dayHm(sp.s, now) + ", still going," : "spill " + dayHm(sp.s, now) + " to " + (endKnown ? (dayKey(sp.e) === dayKey(sp.s) && dayKey(sp.s) === dayKey(now) ? hm(sp.e) : dayHm(sp.e, now)) + (sp.est ? " or earlier" : "") : "? (end not reported)");
+          var line = risk + ": " + span + " " + phaseTxt(c.phases);
+          if (sp.ongoing) colour = c.high ? "red" : "amber";
+          else {
+            var age = Math.max(0, now - end), waitH = c.high ? CFG.amberHoursAfterOverflow : CFG.yellowHoursAfterOverflow;
+            if (age < waitH * HOUR) { colour = c.high ? "amber" : "yellow"; until = end + waitH * HOUR; }
+          }
+          return { colour: colour, high: c.high, line: line, until: until, why: c.why, turns: c.turns, s: sp.s, ongoing: sp.ongoing, end: end };
+        }
+        // every tracked overflow's spills, judged: [{ name, row, side, spills: [judged], ofNoStart }]
+        function spillReport(loc, sd, now) {
+          var ms = matchOverflows(loc, sd), out = [];
+          for (var i = 0; i < ms.length; i++) {
+            var m = ms[i], r = { name: m.name, row: m.row, side: spillSide(loc, m.name, m.row), spills: [], ofNoStart: false };
+            if (m.row) {
+              var so = spillsOf(m.row);
+              r.ofNoStart = so.ofNoStart;
+              for (var k = 0; k < so.list.length; k++) {
+                try { r.spills.push(judgeSpill(loc, r.side.side, so.list[k], now, sd.gen)); } catch (e) { report("spill risk", e); }
+              }
+            }
+            out.push(r);
+          }
+          return out;
+        }
+
         /* lightFor: pure, the one place the colour is decided */
         function lightFor(loc, now) {
           var out = { colour: "grey", reasons: [], partial: false, stale: false };
           var sd = statusData(now), w = SEA.waves[loc], any = false;
-          var red = [], amber = [];
+          var red = [], amber = [], yellow = [];
           if (sd) {
             any = true;
             if (sd.stale) out.stale = true;
             if (!sd.ofOk || !sd.wnOk) out.partial = true;
-            var ms = matchOverflows(loc, sd), i;
-            for (i = 0; i < ms.length; i++) {
-              var m = ms[i];
-              if (!m.row) { out.partial = true; continue; }
-              var code = String(m.row.status_code || "").toUpperCase();
-              var start = iso(m.row.start_utc), end = iso(m.row.end_utc);
-              if (code === "OF" || /^OF/.test(String(m.row.status || "").toUpperCase())) {
-                red.push(m.name + " is overflowing now" + (start !== null ? " (since " + shortWhen(start) + ")" : ""));
-              } else if (code === "RO" && end === null) {
-                amber.push(m.name + " stopped overflowing recently (amber for " + CFG.amberHoursAfterOverflow + " h)");
-              } else if (end !== null && now - end < CFG.amberHoursAfterOverflow * HOUR && now - end >= 0) {
-                amber.push(m.name + " stopped overflowing " + hAgo(end, now) + " (amber for " + CFG.amberHoursAfterOverflow + " h)");
+            var rep = spillReport(loc, sd, now), i, k;
+            for (i = 0; i < rep.length; i++) {
+              var r = rep[i];
+              if (!r.row) { out.partial = true; continue; }
+              if (r.ofNoStart) red.push(r.name + " is overflowing now (start time not reported, so tide risk unknown)");
+              for (k = 0; k < r.spills.length; k++) {
+                var j = r.spills[k];
+                if (j.colour === "red") red.push(r.name + " is overflowing now. " + j.line);
+                else if (j.colour === "amber") amber.push(r.name + ". " + j.line + (j.ongoing ? "" : " (amber for " + r2(CFG.amberHoursAfterOverflow) + " h after a high-risk spill)"));
+                else if (j.colour === "yellow") yellow.push(r.name + ". " + j.line + " (yellow for " + r2(CFG.yellowHoursAfterOverflow) + " h after a low-risk spill)");
               }
             }
             for (i = 0; i < sd.warnings.length; i++) {
@@ -1796,8 +2000,9 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             }
           } else out.partial = true;
           if (!any) { out.reasons = ["No sea data yet."]; return out; }
-          if (red.length) { out.colour = "red"; out.reasons = red.concat(amber); }
-          else if (amber.length) { out.colour = "amber"; out.reasons = amber; }
+          if (red.length) { out.colour = "red"; out.reasons = red.concat(amber, yellow); }
+          else if (amber.length) { out.colour = "amber"; out.reasons = amber.concat(yellow); }
+          else if (yellow.length) { out.colour = "yellow"; out.reasons = yellow; }
           else { out.colour = "green"; out.reasons = ["All clear"]; }
           if (out.partial) out.reasons.push("Some data is missing, so this light is based on what is known.");
           if (out.stale) out.reasons.push("The data behind this light is older than expected.");
@@ -1866,6 +2071,29 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           }
           return h + "</tbody></table></div>";
         }
+        function spillsHtml(loc, sd, now) {
+          if (!sd) return "<p>Overflow data unavailable.</p>";
+          var rep = spillReport(loc, sd, now), h = "", showH = Math.max(72, CFG.amberHoursAfterOverflow, CFG.yellowHoursAfterOverflow) * HOUR;
+          if (!rep.length) return "<p>No overflows are tracked for this place.</p>";
+          for (var i = 0; i < rep.length; i++) {
+            var r = rep[i], li = "";
+            for (var k = r.spills.length - 1; k >= 0; k--) {
+              var j = r.spills[k];
+              if (!j.ongoing && now - j.end > showH) continue;
+              var tt = "";
+              for (var q = 0; q < j.turns.length; q++) tt += (tt ? ", " : "") + (j.turns[q].hw ? "HW " : "LW ") + dayHm(j.turns[q].t, now);
+              var state = j.colour === "red" ? "red now" : j.ongoing ? "amber now" : j.colour ? j.colour + " until " + dayHm(j.until, now) : "no longer counted";
+              li += "<li" + (j.colour ? "" : ' class="x-dim"') + '><span class="x-chip" data-c="' + esc(j.colour || "none") + '">' + esc(j.high ? "High" : "Low") + "</span>" + esc(j.line) +
+                "<small>" + esc(state + (j.why ? " · " + j.why : "") + (tt ? " · " + tt : "")) + "</small></li>";
+            }
+            if (r.ofNoStart) li = '<li><span class="x-chip" data-c="red">High</span>Overflowing now; start time not reported, so tide risk is unknown and it counts as high</li>' + li;
+            h += "<h4>" + esc(r.name) + " <small>· " + esc(r.side.why + ": " + sideRule(r.side.side)) + "</small></h4>" +
+              (r.row ? li || '<li class="x-dim">No spills in the last ' + Math.round(showH / HOUR) + " h</li>" : '<li class="x-dim">not in feed</li>');
+          }
+          return '<ul class="x-spills">' + h + "</ul>" +
+            '<p class="x-note">Risk uses tide timing only; wind and spill size still matter. High-risk spills keep the light amber for ' + r2(CFG.amberHoursAfterOverflow) +
+            " h after they end, low-risk spills yellow for " + r2(CFG.yellowHoursAfterOverflow) + " h. HW / LW are this clock's predictions.</p>";
+        }
         function warningsHtml(sd, now) {
           if (!sd) return "<p>Warning data unavailable.</p>";
           var on = "", off = "", i;
@@ -1918,6 +2146,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           setDot($("dvDot"), L);
           var h = "";
           h += "<section><h3>Why this colour</h3>" + reasonsHtml(L) + "</section>";
+          h += "<section><h3>Recent spills and tide risk</h3>" + spillsHtml(loc, sd, now) + "</section>";
           h += "<section><h3>Overflows <small>Scottish Water</small></h3>" + overflowHtml(loc, sd) + "</section>";
           h += "<section><h3>Weather warnings <small>Met Office, Lothian &amp; Borders</small></h3>" + warningsHtml(sd, now) + "</section>";
           h += "<section><h3>Sea state <small>Open-Meteo Marine</small></h3>" + seaStateHtml(loc, now) + "</section>";
@@ -2068,10 +2297,18 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           fid = 0;
           var h = "", i, types = Object.keys(draft.warningTypes || {});
           try { h += sec("Set your clock", setClockHtml()); } catch (e) { report("set your clock", e); }
+          h += sec("Display", grid(sel("layout", "Main screen layout", [["standard", "Standard"], ["clock", "Clock dominant"]])) +
+            '<p class="x-note">Clock dominant shows a large dial and a small tide graph, with the place buttons and their traffic lights. ' +
+            "Switch at any time with the small layout button on the main screen: beside Set your clock (Standard) or beside ⚙ (Clock dominant).</p>");
           h += sec("Traffic lights", grid(
-            fld("amberHoursAfterOverflow", "Amber hours after an overflow ends", "num", 0, 1000) +
+            fld("amberHoursAfterOverflow", "Amber wait (high-risk spill), hours", "num", 0, 1000) +
+            fld("yellowHoursAfterOverflow", "Yellow wait (low-risk spill), hours", "num", 0, 1000) +
+            fld("hwLeadH", "High-water lead, hours", "num", 0, 6) +
             fld("waveAmberM", "Wave / swell amber threshold (m)", "num", 0, 30) +
-            fld("waveLookaheadH", "Hours ahead to check waves", "num", 0, 72)));
+            fld("waveLookaheadH", "Hours ahead to check waves", "num", 0, 72)) +
+            '<p class="x-note">A spill is high risk if any of it falls in its outflow\'s window: Gullane, and North Berwick west of West Beach, from the lead before high water until low water; ' +
+            "North Berwick east of West Beach, from the lead before low water until high water. Red: a high-risk spill now. Amber: a low-risk spill now, or a high-risk spill within the amber wait. " +
+            "Yellow: a low-risk spill within the yellow wait.</p>");
           var lv = "", ty = "";
           ["yellow", "amber", "red"].forEach(function (k) { lv += chk("warningLevels." + k, cap(k)); });
           for (i = 0; i < types.length; i++) ty += chk("warningTypes." + types[i], cap(types[i]));
@@ -2295,13 +2532,27 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           svBody.addEventListener("change", function (e) {
             try {
               var t = e.target;
-              if (t && t.getAttribute("data-k") === "clockMovement") { drawSetDials(Date.now()); return; }
               if (!t || t.getAttribute("data-f") !== "type") return;
               var tr = t.closest("tr"), band = t.value === "band";
               tr.querySelector('[data-f="h"]').hidden = band;
               tr.querySelector('[data-f="lo"]').hidden = !band;
               tr.querySelector('[data-f="hi"]').hidden = !band;
             } catch (x) { report("settings edit", x); }
+          });
+        });
+
+        /* Layout toggles on the main screen: switch and remember, like a saved setting */
+        section("layout toggle", function () {
+          Array.prototype.forEach.call(document.querySelectorAll("[data-layout-to]"), function (b) {
+            b.addEventListener("click", function () {
+              try {
+                CFG.layout = b.getAttribute("data-layout-to") === "clock" ? "clock" : "standard";
+                applyLayout();
+                storeCfg(CFG);
+                var other = $(CFG.layout === "clock" ? "layoutBtn2" : "layoutBtn");
+                if (other) other.focus();
+              } catch (e) { report("layout", e); }
+            });
           });
         });
 

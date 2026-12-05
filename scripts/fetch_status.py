@@ -37,6 +37,7 @@ TRACKED = [
     "NORTH BERWICK, 1 MELBOURNE ROAD CSO",
     "NORTH BERWICK, TANTALLON TERRACE CSO",
 ]
+EVENT_KEEP_H = 72  # recent overflow events kept per asset in "events" (start/end of each spill)
 CENTRE = (56.04, -2.80)  # between Gullane and North Berwick
 NEARBY_KM = 25
 UA = "tide-clock-status/1.0 (+https://github.com)"
@@ -79,7 +80,61 @@ def km(a, b):
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
-def fetch_overflows():
+def parse_utc(s):
+    try:
+        return dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def build_events(o, old_events, now):
+    """Recent spills for one asset, oldest first: [{start_utc, end_utc, ongoing}].
+
+    The feed only carries the current and the previous event, so the events kept in the last
+    status.json are merged in, the same spill matched by its start time. Spills that ended more
+    than EVENT_KEEP_H hours ago are dropped. end_utc is null while a spill is ongoing (or when
+    its end was never reported).
+    """
+    by_start = {}
+    for e in old_events or []:
+        if isinstance(e, dict) and parse_utc(e.get("start_utc")):
+            by_start[e["start_utc"]] = {"start_utc": e["start_utc"], "end_utc": e.get("end_utc"), "ongoing": False}
+    if o["prev_start_utc"] and parse_utc(o["prev_start_utc"]):
+        by_start[o["prev_start_utc"]] = {"start_utc": o["prev_start_utc"], "end_utc": o["prev_end_utc"], "ongoing": False}
+    overflowing = o["status_code"] == "OF"
+    if o["start_utc"] and parse_utc(o["start_utc"]):
+        end = None if overflowing else o["end_utc"]
+        by_start[o["start_utc"]] = {"start_utc": o["start_utc"], "end_utc": end, "ongoing": overflowing}
+    evs = sorted(by_start.values(), key=lambda e: parse_utc(e["start_utc"]))
+    # an older spill with no end that the feed no longer reports has ended: cap it at the next spill's start
+    for i, e in enumerate(evs):
+        if not e["ongoing"] and not e["end_utc"] and i + 1 < len(evs):
+            e["end_utc"] = evs[i + 1]["start_utc"]
+            e["end_estimated"] = True
+    cut = now - dt.timedelta(hours=EVENT_KEEP_H)
+    keep = []
+    for e in evs:
+        end = parse_utc(e["end_utc"]) if e["end_utc"] else None
+        if e["ongoing"] or end is None and parse_utc(e["start_utc"]) >= cut or end is not None and end >= cut:
+            keep.append(e)
+    return keep
+
+
+def load_old_events(path):
+    """asset_id (or name) -> events list from the previous status.json, if any."""
+    try:
+        with open(path) as f:
+            old = json.load(f)
+    except Exception:
+        return {}
+    out = {}
+    for o in old.get("overflows") or []:
+        if isinstance(o, dict) and isinstance(o.get("events"), list):
+            out[o.get("asset_id") or o.get("asset_name")] = o["events"]
+    return out
+
+
+def fetch_overflows(old_events=None):
     raw = json.loads(get(SW_URL, timeout=120))
     rows = raw.get("results", [])
     out = []
@@ -108,6 +163,8 @@ def fetch_overflows():
             "lon": lon,
             "tracked": name in TRACKED,
         })
+        o = out[-1]
+        o["events"] = build_events(o, (old_events or {}).get(o["asset_id"] or name), dt.datetime.now(dt.timezone.utc))
     out.sort(key=lambda o: (not o["tracked"], o["asset_name"]))
     lu = raw.get("last_updated")
     if isinstance(lu, (int, float)):
@@ -170,7 +227,7 @@ def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "status.json"
     status = {"schema": 1, "generated_utc": now_iso(), "sources": {}, "overflows": [], "warnings": []}
     try:
-        ovs, lu, n, missing = fetch_overflows()
+        ovs, lu, n, missing = fetch_overflows(load_old_events(path))
         status["overflows"] = ovs
         status["sources"]["scottish_water"] = {"ok": True, "url": SW_URL, "feed_updated_utc": lu,
                                                "assets_in_feed": n, "tracked_missing": missing,
