@@ -55,6 +55,10 @@
       .x-dialbox canvas { position: absolute; left: 0; top: 0; }
       .x-key { position: absolute; left: 4px; top: 4px; z-index: 1; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--tx-2); line-height: 1.7; }
       .x-key li { display: flex; align-items: center; gap: 6px; }
+      .x-facetog { display: none; position: absolute; right: 4px; top: 4px; z-index: 1; gap: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--panel); }
+      .x-facetog button { min-height: 40px; padding: 0 14px; border: 0; background: transparent; color: var(--tx-2); font: inherit; font-size: 14px; cursor: pointer; }
+      .x-facetog button[aria-pressed="true"] { background: var(--tx); color: var(--panel); font-weight: 600; }
+      .x-app[data-layout="clock"] .x-facetog { display: flex; }
       .x-sw { display: inline-block; height: 4px; border-radius: 2px; box-shadow: 0 0 0 2px #120c06; }
       .x-sw-m { width: 22px; background: #ffffff; }
       .x-sw-s { width: 12px; height: 6px; border-radius: 3px; background: #f2c230; }
@@ -87,6 +91,9 @@
       .x-clock { text-align: right; flex: 0 0 auto; display: flex; gap: 12px; align-items: flex-start; }
       .x-clock p { font-size: 28px; font-weight: 500; line-height: 1.1; }
       .x-clock small { display: block; font-size: 12px; color: var(--tx-2); margin-top: 2px; }
+      .x-app:not([data-layout="clock"]) .x-clock small { max-width: 13em; margin-left: auto; }
+      .x-app:not([data-layout="clock"]) .x-clock { gap: 8px; }
+      .x-app:not([data-layout="clock"]) .x-btns { gap: 6px; }
       .x-info { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); font-size: 22px; line-height: 1; cursor: pointer; }
 
       .x-right > .x-wave { flex: 1 1 260px; height: 260px; min-height: 220px; display: flex; flex-direction: column; padding: 10px 12px; }
@@ -245,8 +252,9 @@
       /* Clock dominant layout (Settings → Display, or the Clock view button): a big dial, a small tide graph,
          the location buttons with their lights, the height and the clock. The Standard layout above is untouched. */
       .x-layicon { display: none; }
-      .x-layset { width: 44px; padding: 0; vertical-align: top; }
-      .x-layset svg, .x-layicon svg { display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; }
+      .x-laystd, .x-layicon { padding: 0; color: inherit; }
+      .x-app[data-layout="clock"] .x-laystd { display: none; }
+      .x-laystd svg, .x-layicon svg { display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; }
       .x-app[data-layout="clock"] {
         display: grid; gap: 10px 16px;
         grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr);
@@ -370,9 +378,9 @@
           </div>
         </div>
         <p class="x-phase">Based on Leith standard port</p>
-        <div class="x-dialbox" id="dialBox"><ul class="x-key" id="dialKey" aria-hidden="true"><li><span class="x-sw x-sw-m"></span>Moon</li><li><span class="x-sw x-sw-s"></span>Sun</li></ul><canvas id="dial" role="img" aria-label="Tide clock dial on Charlie's laser-cut Gullane face: a map of Gullane and Aberlady, HIGH WATER at the top, LOW WATER at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water."></canvas></div>
+        <div class="x-dialbox" id="dialBox"><div class="x-facetog" id="faceTog" role="group" aria-label="Clock face"><button type="button" data-face="local" id="faceLocal" aria-pressed="true">Gullane</button><button type="button" data-face="el" aria-pressed="false">East Lothian</button></div><ul class="x-key" id="dialKey" aria-hidden="true"><li><span class="x-sw x-sw-m"></span>Moon</li><li><span class="x-sw x-sw-s"></span>Sun</li></ul><canvas id="dial" role="img" aria-label="Tide clock dial on Charlie's laser-cut Gullane face: a map of Gullane and Aberlady, HIGH WATER at the top, LOW WATER at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water."></canvas></div>
         <p class="x-phase" id="phase">&nbsp;</p>
-        <p class="x-setrow"><button type="button" class="x-opt x-setbtn" id="setClockBtn" aria-haspopup="dialog">Set your clock</button> <button type="button" class="x-opt x-setbtn x-layset" id="layoutBtn" data-layout-to="clock" aria-label="Switch to the clock dominant layout" title="Clock dominant layout"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="9.5" r="6.5" /><path d="M2.5 20.5q2.4-2.6 4.75 0t4.75 0t4.75 0t4.75 0" /></svg></button></p>
+        <p class="x-setrow"><button type="button" class="x-opt x-setbtn" id="setClockBtn" aria-haspopup="dialog">Set your clock</button></p>
         <div class="x-panel">
           <p class="x-h">Offsets</p>
           <div class="x-offs">
@@ -409,6 +417,7 @@
             <div class="x-btns">
               <button type="button" class="x-info" id="infoBtn" aria-label="About this clock, settings and caution" aria-haspopup="dialog">ⓘ</button>
               <button type="button" class="x-info" id="gearBtn" aria-label="Settings" aria-haspopup="dialog">⚙</button>
+              <button type="button" class="x-info x-laystd" id="layoutBtn" data-layout-to="clock" aria-label="Switch to the clock dominant layout" title="Clock dominant layout"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="9.5" r="6.5" /><path d="M2.5 20.5q2.4-2.6 4.75 0t4.75 0t4.75 0t4.75 0" /></svg></button>
               <button type="button" class="x-info x-layicon" id="layoutBtn2" data-layout-to="standard" aria-label="Switch to the standard layout"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="7" height="15" rx="1.5" /><rect x="12.5" y="4.5" width="8.5" height="5.5" rx="1.5" /><rect x="12.5" y="12.5" width="8.5" height="7" rx="1.5" /></svg></button>
             </div>
           </div>
@@ -547,6 +556,7 @@
           waveRefreshMin: 30,
           graphMode: "envelope", // wave chart extras: "envelope" (spring–neap envelope) or "hands" (one hand and two hands)
           sunHandShiftMin: 0, // moves only the Sun hand on the dial and its "HW at 03:11 and 15:11 GMT" text
+          dialFace: "local", // clock dominant page only: "local" (Gullane or North Berwick face) or "el" (East Lothian face)
           layout: "standard", // main screen: "standard" (everything) or "clock" (clock dominant: big dial, small tide graph, location and lights)
           dailyReload: "03:30",
           // dtMin / hwCut: Fidra secondary-port differences from Leith (HW time, high-water height reduction)
@@ -601,6 +611,7 @@
           if (key === "dailyReload") return toMin(v) >= 0;
           if (key === "graphMode") return v === "envelope" || v === "hands";
           if (key === "layout") return v === "standard" || v === "clock";
+          if (key === "dialFace") return v === "local" || v === "el";
           return EMPTY_OK[key] ? true : v.trim() !== "";
         }
         // one marker, or null if it is unusable
@@ -1093,6 +1104,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         // hand lengths on the 220 mm face, in the ratio of the Leith amplitudes (about 3:1); widths in mm
         var MOON_LEN_MM = 84, SUN_LEN_MM = 28, MOON_W_MM = 2.8, SUN_W_MM = 4.2, EDGE_MM = 1.8;
         function faceKey(loc) { return loc === "nb" ? "nb" : "gullane"; }
+        // the main dial: East Lothian face when chosen on the clock dominant page, otherwise the location's own face
+        function dialKey() { return CFG.layout === "clock" && CFG.dialFace === "el" ? "el" : faceKey(st.loc); }
+        function syncFaceTog() {
+          var tg = document.getElementById("faceTog"); if (!tg) return;
+          var loc = document.getElementById("faceLocal"); if (loc) loc.textContent = FACES[faceKey(st.loc)].name;
+          Array.prototype.forEach.call(tg.querySelectorAll("[data-face]"), function (b) {
+            var on = b.getAttribute("data-face") === (CFG.dialFace === "el" ? "el" : "local");
+            if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on));
+          });
+        }
         var facePaths = {}, faceImgs = {}, faceImgN = 0;
         // Path2D per face, built on first use; null where Path2D or SVG path strings are unsupported
         function faceP(key) {
@@ -1165,11 +1186,12 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           // Moon hand = angle.M2, Sun hand = angle.S2: 0° straight up is that hand's high water, clockwise
           // Sun hand shift (settings): the S2 hand turns 0.5° per minute, so a later HW means a smaller angle
           var thS = t.s2 - 0.5 * CFG.sunHandShiftMin, thM = t.m2;
-          var d = drawFace(ctx, cx, cy, s / 2 - 1, faceKey(st.loc), thS, thM, dz.dpr);
+          var d = drawFace(ctx, cx, cy, s / 2 - 1, dialKey(), thS, thM, dz.dpr);
           // hand names are in the key beside the dial (#dialKey), not on the face
         }
         function dialAria() {
-          var f = FACES[faceKey(st.loc)];
+          syncFaceTog();
+          var f = FACES[dialKey()];
           return "Tide clock dial on Charlie's laser-cut " + f.name + " face: a map of " + f.map + ", " + f.hw + " at the top, " + f.lw +
             " at the bottom. Based on Leith standard port: a short Sun hand (S2) and a long Moon hand (M2) on a centre pivot. Straight up is each hand's high water.";
         }
@@ -2539,6 +2561,20 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               tr.querySelector('[data-f="hi"]').hidden = !band;
             } catch (x) { report("settings edit", x); }
           });
+        });
+
+        /* Clock face toggle on the clock dominant page: local face or East Lothian, remembered like a setting */
+        section("face toggle", function () {
+          Array.prototype.forEach.call(document.querySelectorAll("#faceTog [data-face]"), function (b) {
+            b.addEventListener("click", function () {
+              try {
+                CFG.dialFace = b.getAttribute("data-face") === "el" ? "el" : "local";
+                storeCfg(CFG); syncFaceTog();
+                dirty = true; lastDraw = -1e9;
+              } catch (e) { report("face toggle", e); }
+            });
+          });
+          syncFaceTog();
         });
 
         /* Layout toggles on the main screen: switch and remember, like a saved setting */
