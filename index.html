@@ -1952,6 +1952,10 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           list.sort(function (a, b) { return a.s - b.s; });
           return { list: list, ofNoStart: isOF && iso(row.start_utc) === null };
         }
+        /* Places whose overflow discharges through a long sea outfall well offshore (SEPA: Gullane bathing water has
+           no significant pollution inputs, including after rainfall). Their spills light amber at most, never red. */
+        var SPILL_CAP_AMBER = { gullane: true };
+        function spillRed(loc) { return SPILL_CAP_AMBER[loc] ? "amber" : "red"; }
         /* One spill judged now: { colour (red/amber/yellow/"" = no longer counts), high, line, until } */
         function judgeSpill(loc, side, sp, now, gen) {
           var endKnown = sp.e !== null, end = sp.ongoing ? now : endKnown ? sp.e : (gen !== null ? Math.max(gen, sp.s) : now);
@@ -1959,7 +1963,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var risk = c.high ? "High risk" : "Low risk", colour = "", until = null;
           var span = sp.ongoing ? "spill since " + dayHm(sp.s, now) + ", still going," : "spill " + dayHm(sp.s, now) + " to " + (endKnown ? (dayKey(sp.e) === dayKey(sp.s) && dayKey(sp.s) === dayKey(now) ? hm(sp.e) : dayHm(sp.e, now)) + (sp.est ? " or earlier" : "") : "? (end not reported)");
           var line = risk + ": " + span + " " + phaseTxt(c.phases);
-          if (sp.ongoing) colour = c.high ? "red" : "amber";
+          if (sp.ongoing) colour = c.high ? spillRed(loc) : "amber";
           else {
             var age = Math.max(0, now - end), waitH = c.high ? CFG.amberHoursAfterOverflow : CFG.yellowHoursAfterOverflow;
             if (age < waitH * HOUR) { colour = c.high ? "amber" : "yellow"; until = end + waitH * HOUR; }
@@ -1996,10 +2000,11 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             for (i = 0; i < rep.length; i++) {
               var r = rep[i];
               if (!r.row) { out.partial = true; continue; }
-              if (r.ofNoStart) red.push(r.name + " is overflowing now (start time not reported, so tide risk unknown)");
+              if (r.ofNoStart) (spillRed(loc) === "red" ? red : amber).push(r.name + " is overflowing now (start time not reported, so tide risk unknown)");
               for (k = 0; k < r.spills.length; k++) {
                 var j = r.spills[k];
                 if (j.colour === "red") red.push(r.name + " is overflowing now. " + j.line);
+                else if (j.ongoing && j.high && spillRed(loc) === "amber") amber.push(r.name + " is overflowing now. " + j.line + " (amber at most here: long sea outfall)");
                 else if (j.colour === "amber") amber.push(r.name + ". " + j.line + (j.ongoing ? "" : " (amber for " + r2(CFG.amberHoursAfterOverflow) + " h after a high-risk spill)"));
                 else if (j.colour === "yellow") yellow.push(r.name + ". " + j.line + " (yellow for " + r2(CFG.yellowHoursAfterOverflow) + " h after a low-risk spill)");
               }
@@ -2106,13 +2111,14 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               li += "<li" + (j.colour ? "" : ' class="x-dim"') + '><span class="x-chip" data-c="' + esc(j.colour || "none") + '">' + esc(j.high ? "High" : "Low") + "</span>" + esc(j.line) +
                 "<small>" + esc(state + (j.why ? " · " + j.why : "") + (tt ? " · " + tt : "")) + "</small></li>";
             }
-            if (r.ofNoStart) li = '<li><span class="x-chip" data-c="red">High</span>Overflowing now; start time not reported, so tide risk is unknown and it counts as high</li>' + li;
+            if (r.ofNoStart) li = '<li><span class="x-chip" data-c="' + spillRed(loc) + '">High</span>Overflowing now; start time not reported, so tide risk is unknown and it counts as high</li>' + li;
             h += "<h4>" + esc(r.name) + " <small>· " + esc(r.side.why + ": " + sideRule(r.side.side)) + "</small></h4>" +
               (r.row ? li || '<li class="x-dim">No spills in the last ' + Math.round(showH / HOUR) + " h</li>" : '<li class="x-dim">not in feed</li>');
           }
           return '<ul class="x-spills">' + h + "</ul>" +
             '<p class="x-note">Risk uses tide timing only; wind and spill size still matter. High-risk spills keep the light amber for ' + r2(CFG.amberHoursAfterOverflow) +
-            " h after they end, low-risk spills yellow for " + r2(CFG.yellowHoursAfterOverflow) + " h. HW / LW are this clock's predictions.</p>";
+            " h after they end, low-risk spills yellow for " + r2(CFG.yellowHoursAfterOverflow) + " h. HW / LW are this clock's predictions." +
+            (SPILL_CAP_AMBER[loc] ? " This overflow goes out through a long sea outfall well offshore, and SEPA finds no significant sewage impact here, so a spill turns this light amber at most, never red. A Met Office warning can still turn it red." : "") + "</p>";
         }
         function warningsHtml(sd, now) {
           if (!sd) return "<p>Warning data unavailable.</p>";
