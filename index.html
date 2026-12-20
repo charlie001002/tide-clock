@@ -283,6 +283,14 @@
         .x-app[data-layout="clock"] .x-right > .x-wave { grid-area: wave; min-height: 0; }
         .x-app[data-layout="clock"] .x-wavebox { min-height: 0; }
       }
+      /* Portrait, standard layout: time and buttons on one row on top, then the height and next tides across the full column */
+      @media (orientation: portrait) {
+        .x-app:not([data-layout="clock"]) .x-top { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+        .x-app:not([data-layout="clock"]) .x-clock { text-align: left; justify-content: space-between; align-items: center; }
+        .x-app:not([data-layout="clock"]) .x-clock p { min-width: 0; }
+        .x-app:not([data-layout="clock"]) .x-clock small { margin-left: 0; max-width: none; }
+        .x-app:not([data-layout="clock"]) .x-now { width: 100%; }
+      }
       /* Narrow portrait screens only: stack the columns and let the app scroll. The landscape kiosk is unchanged. */
       @media (max-width: 700px) {
         .x-app { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -1795,12 +1803,22 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var gen = iso(j.generated_utc);
           if (gen !== null && now - gen > 24 * HOUR) return null; // older than 24 h: treated as unavailable
           var src = isObj(j.sources) ? j.sources : {};
+          // Scottish Water feed down: status.json keeps its last known rows until new data replaces them.
+          var swS = isObj(src.scottish_water) ? src.scottish_water : {}, ovs = Array.isArray(j.overflows) ? j.overflows : [];
+          var ofGen = gen, ofCarried = false;
+          if (swS.ok === false && ovs.length) {
+            ofCarried = true;
+            ofGen = iso(swS.last_ok_utc);
+            if (ofGen === null || now - ofGen > 24 * HOUR) { ovs = []; ofCarried = false; ofGen = gen; }
+          }
           return {
             gen: gen,
+            ofGen: ofGen,
+            ofCarried: ofCarried,
             stale: gen === null || now - gen > CFG.statusStaleH * HOUR,
             ofOk: Array.isArray(j.overflows) && !(isObj(src.scottish_water) && src.scottish_water.ok === false),
             wnOk: Array.isArray(j.warnings) && !(isObj(src.met_office) && src.met_office.ok === false),
-            overflows: Array.isArray(j.overflows) ? j.overflows : [],
+            overflows: ovs,
             warnings: Array.isArray(j.warnings) ? j.warnings : [],
             sources: isObj(j.sources) ? j.sources : {}
           };
@@ -1979,7 +1997,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               var so = spillsOf(m.row);
               r.ofNoStart = so.ofNoStart;
               for (var k = 0; k < so.list.length; k++) {
-                try { r.spills.push(judgeSpill(loc, r.side.side, so.list[k], now, sd.gen)); } catch (e) { report("spill risk", e); }
+                try { r.spills.push(judgeSpill(loc, r.side.side, so.list[k], now, sd.ofGen)); } catch (e) { report("spill risk", e); }
               }
             }
             out.push(r);
@@ -2000,6 +2018,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             for (i = 0; i < rep.length; i++) {
               var r = rep[i];
               if (!r.row) { out.partial = true; continue; }
+              if (r.row.carried_from_utc) out.stale = true;
               if (r.ofNoStart) (spillRed(loc) === "red" ? red : amber).push(r.name + " is overflowing now (start time not reported, so tide risk unknown)");
               for (k = 0; k < r.spills.length; k++) {
                 var j = r.spills[k];
@@ -2013,6 +2032,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               var wr = sd.warnings[i];
               if (warnCounts(wr, now).counts) red.push(warnTxt(wr, now));
             }
+            if (sd.ofCarried) out.stale = true;
           } else out.partial = true;
           // wave data past its 12 h forecast is treated as missing
           if (w && now - w.at > 12 * HOUR) w = null;
@@ -2030,6 +2050,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           else if (yellow.length) { out.colour = "yellow"; out.reasons = yellow; }
           else { out.colour = "green"; out.reasons = ["All clear"]; }
           if (out.partial) out.reasons.push("Some data is missing, so this light is based on what is known.");
+          if (sd && sd.ofCarried) out.reasons.push("Scottish Water feed offline: using its last report, " + hm(sd.ofGen) + ".");
           if (out.stale) out.reasons.push("The data behind this light is older than expected.");
           return out;
         }
@@ -2045,7 +2066,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var w = SEA.waves[st.loc], sd = statusData(now), parts = [];
           if (w && now - w.at > 12 * HOUR) w = null;
           parts.push(w ? (now - w.at > 2 * waveEvery() ? "waves stale " : "waves live ") + hm(w.at) : SEA.waveErr[st.loc] ? "waves unavailable" : "waves loading");
-          if (sd) parts.push("overflows " + (sd.gen !== null ? hm(sd.gen) : "loaded") + (sd.stale ? " (stale)" : ""));
+          if (sd && sd.ofCarried) parts.push("overflow feed offline, last report " + hm(sd.ofGen));
+          else if (sd) parts.push("overflows " + (sd.gen !== null ? hm(sd.gen) : "loaded") + (sd.stale ? " (stale)" : ""));
           else parts.push(SEA.statusTried ? "overflows unavailable" : "overflows loading");
           return "Sea status: " + parts.join(" · ");
         }
@@ -2156,7 +2178,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           function row(a, b) { return '<div class="x-row"><dt>' + a + "</dt><dd>" + b + "</dd></div>"; }
           var h = '<dl class="x-rows x-dvrows">';
           h += row("status.json generated", sd ? esc(stamp(sd.gen)) + (sd.stale ? " · stale" : "") : "unavailable" + (SEA.statusErr ? " (" + esc(SEA.statusErr) + ")" : ""));
-          h += row("Scottish Water feed updated", esc(sw.feed_updated_utc ? stamp(iso(sw.feed_updated_utc)) : sw.error ? String(sw.error) : "–"));
+          h += row("Scottish Water feed updated", sw.ok === false ? esc("offline (" + String(sw.error || "no answer") + ")" + (sd && sd.ofCarried ? "; showing last report " + stamp(sd.ofGen) : "")) : esc(sw.feed_updated_utc ? stamp(iso(sw.feed_updated_utc)) : sw.error ? String(sw.error) : "–"));
           h += row("Met Office feed published", esc(mo.feed_published ? String(mo.feed_published) : mo.error ? String(mo.error) : "–"));
           h += row("Waves fetched", w ? esc(stamp(w.at)) + (now - w.at > 2 * waveEvery() ? " · stale" : "") + (SEA.waveErr[loc] ? " · last retry failed" : "") : SEA.waveErr[loc] ? "unavailable" : "–");
           h += row("Status URL used", esc(SEA.statusUrlUsed || absUrl(CFG.statusUrl)));
