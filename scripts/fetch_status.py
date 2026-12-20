@@ -223,34 +223,55 @@ def fetch_warnings():
     return out, pub
 
 
+def load_old(path):
+    try:
+        with open(path) as f:
+            old = json.load(f)
+        return old if isinstance(old, dict) else {}
+    except Exception:
+        return {}
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "status.json"
+    old = load_old(path)
+    old_src = old.get("sources") if isinstance(old.get("sources"), dict) else {}
     status = {"schema": 1, "generated_utc": now_iso(), "sources": {}, "overflows": [], "warnings": []}
+
+    def last_ok(name):
+        """When this source last answered: now if it did, else whatever the previous file recorded."""
+        o = old_src.get(name) or {}
+        return o.get("last_ok_utc") or (o.get("fetched_utc") if o.get("ok") else None)
+
     try:
         ovs, lu, n, missing = fetch_overflows(load_old_events(path))
+        # A tracked asset that has dropped out of the feed keeps its last known row until it returns.
+        have = {o["asset_name"] for o in ovs}
+        for o in old.get("overflows") or []:
+            if isinstance(o, dict) and o.get("tracked") and o.get("asset_name") in missing and o["asset_name"] not in have:
+                o = dict(o)
+                o["carried_from_utc"] = o.get("carried_from_utc") or old.get("generated_utc")
+                ovs.append(o)
         status["overflows"] = ovs
         status["sources"]["scottish_water"] = {"ok": True, "url": SW_URL, "feed_updated_utc": lu,
                                                "assets_in_feed": n, "tracked_missing": missing,
-                                               "fetched_utc": now_iso(), "error": None}
-    except Exception as e:  # keep going: the page shows 'overflow data unavailable'
-        status["sources"]["scottish_water"] = {"ok": False, "url": SW_URL, "fetched_utc": now_iso(), "error": str(e)[:300]}
+                                               "fetched_utc": now_iso(), "last_ok_utc": now_iso(), "error": None}
+    except Exception as e:
+        # Feed down: keep the last known overflow rows (they carry their own timestamps) until new data replaces them.
+        status["overflows"] = [o for o in (old.get("overflows") or []) if isinstance(o, dict)]
+        status["sources"]["scottish_water"] = {"ok": False, "url": SW_URL, "fetched_utc": now_iso(),
+                                               "last_ok_utc": last_ok("scottish_water"),
+                                               "carried": bool(status["overflows"]), "error": str(e)[:300]}
     try:
         ws, pub = fetch_warnings()
         status["warnings"] = ws
         status["sources"]["met_office"] = {"ok": True, "url": MO_URL, "region": "Dumfries, Galloway, Lothian & Borders",
-                                           "feed_published": pub, "fetched_utc": now_iso(), "error": None}
+                                           "feed_published": pub, "fetched_utc": now_iso(), "last_ok_utc": now_iso(), "error": None}
     except Exception as e:
-        status["sources"]["met_office"] = {"ok": False, "url": MO_URL, "fetched_utc": now_iso(), "error": str(e)[:300]}
-
-    # If both sources failed, keep the previous file's data (it carries its own timestamps) rather than blanking it.
-    if not any(s.get("ok") for s in status["sources"].values()):
-        try:
-            with open(path) as f:
-                old = json.load(f)
-            old["sources"] = status["sources"]
-            status = old
-        except Exception:
-            pass
+        status["warnings"] = [w for w in (old.get("warnings") or []) if isinstance(w, dict)]
+        status["sources"]["met_office"] = {"ok": False, "url": MO_URL, "fetched_utc": now_iso(),
+                                           "last_ok_utc": last_ok("met_office"),
+                                           "carried": bool(status["warnings"]), "error": str(e)[:300]}
     with open(path, "w") as f:
         json.dump(status, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
