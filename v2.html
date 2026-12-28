@@ -325,12 +325,12 @@
       /* Kayak mode: the map is the main display (in the dial's box), clock, tide graph and conditions at the side */
       #kmap, .x-kmtools, .x-kmback { display: none; }
       .x-app.x-app[data-mode="kayak"] {
-        display: grid; gap: 10px 14px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
-        grid-template-areas: "seg side" "dial side";
+        display: grid; gap: 10px 14px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "dial side";
       }
       .x-app.x-app[data-mode="kayak"] .x-left { display: contents; }
       .x-app.x-app[data-mode="kayak"] .x-left > * { display: none; }
-      .x-app.x-app[data-mode="kayak"] .x-left > .x-seg { display: flex; grid-area: seg; }
+      .x-app.x-app[data-mode="kayak"] .x-left > .x-seg { display: none; }
       .x-app.x-app[data-mode="kayak"] .x-left > .x-dialbox { display: block; grid-area: dial; height: auto; min-height: 0; border-radius: 14px; }
       .x-app.x-app[data-mode="kayak"] .x-right { display: flex; grid-area: side; height: auto; min-height: 0; }
       .x-app.x-app[data-mode="kayak"] .x-top { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
@@ -351,7 +351,7 @@
       .x-kmr { flex: 1 1 auto; min-width: 60px; }
       .x-kml { flex: 0 0 auto; font-size: 13px; color: var(--tx); min-width: 4.5em; text-align: right; }
       @media (orientation: portrait) {
-        .x-app.x-app[data-mode="kayak"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto minmax(90px, 12%); grid-template-areas: "seg" "top" "dial" "kay" "wave"; }
+        .x-app.x-app[data-mode="kayak"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto minmax(90px, 12%); grid-template-areas: "top" "dial" "kay" "wave"; }
         .x-app.x-app[data-mode="kayak"] .x-right { display: contents; }
         .x-app.x-app[data-mode="kayak"] .x-top { grid-area: top; flex-direction: row; align-items: center; }
         .x-app.x-app[data-mode="kayak"] .x-kp { grid-area: kay; }
@@ -2850,7 +2850,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
            out-going roughly east), turning about 30 min after local HW and LW. Spring rates are estimates, editable in
            Kayak settings. No live feed: check the Admiralty chart or tidal stream atlas before a crossing. */
         var KDEF = {
-          mode: "swim", grade: "pathway", view: "local", kview: "map", lim: clone(GRADES.pathway),
+          mode: "swim", grade: "pathway", view: "local", kview: "map", spot: "gullane", lim: clone(GRADES.pathway),
           tripStart: "", tripHours: 3, crossMin: 30, slackOffMin: 30, mudM: 2.0, refreshMin: 30,
           sites: {
             // lat/lon: where the map draws the arrow. Add a row to add a stream point.
@@ -2889,6 +2889,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           if (s && typeof s === "object") {
             if (s.mode === "kayak" || s.mode === "swim") c.mode = s.mode;
             if (typeof s.view === "string") c.view = s.view;
+            if (typeof s.spot === "string") c.spot = s.spot;
             if (s.kview === "map" || s.kview === "clock") c.kview = s.kview;
             if (s.grade === "custom" || GRADES[s.grade]) c.grade = s.grade;
             if (s.lim) LIMS.forEach(function (k) { if (fin(s.lim[k]) && s.lim[k] >= 0) c.lim[k] = s.lim[k]; });
@@ -2900,7 +2901,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           return c;
         }
         function save(c) {
-          var o = { mode: c.mode, view: c.view, kview: c.kview, grade: c.grade, lim: c.lim, tripStart: c.tripStart, tripHours: c.tripHours, crossMin: c.crossMin,
+          var o = { mode: c.mode, spot: c.spot, view: c.view, kview: c.kview, grade: c.grade, lim: c.lim, tripStart: c.tripStart, tripHours: c.tripHours, crossMin: c.crossMin,
             slackOffMin: c.slackOffMin, mudM: c.mudM, refreshMin: c.refreshMin, sites: {} };
           SITE_IDS.forEach(function (id) { o.sites[id] = { spr: c.sites[id].spr }; });
           mem = o;
@@ -3184,10 +3185,11 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
                 g.setAttribute("data-c", colour(E.level));
               }
             });
-            var E2 = last[TC.loc()] || last.gullane;
+            var sp0 = spotById(K.spot), E2 = sp0 && sp0.wx ? evaluate(sp0.wx, now, spotOpt(sp0)) : (last[TC.loc()] || last.gullane);
+            E2.name = sp0 && sp0.wx ? sp0.n : LOCS[E2.loc].name;
             var kd = $("kpDot"); if (kd) { kd.setAttribute("data-c", colour(E2.level)); kd.setAttribute("data-ring", E2.level < 0 ? "true" : "false"); }
             var kw = $("kpWord"); if (kw) kw.textContent = headline(E2);
-            var kt = $("kpTrip"); if (kt) kt.textContent = LOCS[E2.loc].name + " · " + hm(E2.win.a) + "–" + hm(E2.win.b);
+            var kt = $("kpTrip"); if (kt) kt.textContent = E2.name + " · " + hm(E2.win.a) + "–" + hm(E2.win.b);
             var g2 = $("kpGrid");
             if (g2) {
               var order = ["stream", "wind", "offshore", "wave", "vis", "day"], h = "";
@@ -3212,10 +3214,14 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         /* ---- detail overlay ---- */
         var kv = null, ks = null, kvLoc = "gullane", kvRet = null;
         function chip(l) { return '<span class="x-chip" data-c="' + colour(l) + '">' + esc(l === 2 ? "No-go" : l === 1 ? "Caution" : l === 0 ? "OK" : "–") + "</span>"; }
+        function spotById(id) { for (var i = 0; i < MAPD.launches.length; i++) if (MAPD.launches[i].id === id) return MAPD.launches[i]; return null; }
+        function spotOpt(sp) { return { landFrom: sp.landFrom, site: K.sites[sp.site] || null }; }
+        var kvSpot = null;
         function renderKv() {
-          var now = Date.now(), E = evaluate(kvLoc, now); last[kvLoc] = E;
+          var now = Date.now(), E;
+          if (kvSpot && kvSpot.wx) { kvLoc = kvSpot.wx; E = evaluate(kvLoc, now, spotOpt(kvSpot)); } else { E = evaluate(kvLoc, now); last[kvLoc] = E; }
           $("kvDot").setAttribute("data-c", colour(E.level));
-          $("kvName").textContent = LOCS[kvLoc].name + " — " + headline(E);
+          $("kvName").textContent = (kvSpot && kvSpot.wx ? kvSpot.n : LOCS[kvLoc].name) + " — " + headline(E);
           $("kvWord").textContent = "trip " + hm(E.win.a) + "–" + hm(E.win.b);
           var h = '<section><p class="x-kvlead"><b>The trip leader\u2019s judgement always overrides this app.</b> Limits: ' + esc(gradeName()) +
             (K.grade === "custom" ? "" : " (wind from LSKC grades; the rest is Hark\u2019s estimate, not club rules)") + ".</p>";
@@ -3265,7 +3271,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             (D.wxAt ? "Updated " + hm(D.wxAt) + ". " : "") + "Inshore waters: Met Office via the hourly status update.</p></section>";
           $("kvBody").innerHTML = h;
         }
-        function openKv(loc, ret) { kvLoc = loc || TC.loc(); kvRet = ret || null; kv.hidden = false; renderKv(); $("kvScroll").scrollTop = 0; $("kvClose").focus(); }
+        function openKv(loc, ret, spot) { kvSpot = spot || null; kvLoc = loc || TC.loc(); kvRet = ret || null; kv.hidden = false; renderKv(); $("kvScroll").scrollTop = 0; $("kvClose").focus(); }
         function closeKv() { kv.hidden = true; if (kvRet) try { kvRet.focus(); } catch (e) {} }
 
         /* ---- kayak settings ---- */
@@ -3429,7 +3435,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             for (var i = 0; i < r.length; i += 2) { var p = P(r[i], r[i + 1]); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }
             c.closePath(); c.fill(); c.stroke();
           });
-          var T = mapTime(), now = Date.now(), small = MAP.sc < 3000;
+          MAP.hits = [];
+          var T = mapTime(), now = Date.now(), small = K.view === "forth";
           // place names
           MAPD.places.forEach(function (pl) {
             var p = P(pl.lon, pl.lat);
@@ -3483,6 +3490,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             }
             c.fillStyle = LCOL[colr]; c.strokeStyle = "#0b0f14"; c.lineWidth = 2;
             c.beginPath(); c.arc(p[0], p[1], 7, 0, 2 * Math.PI); c.fill(); c.stroke();
+            if (L0.id === K.spot) { c.strokeStyle = "#e8edf2"; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 11, 0, 2 * Math.PI); c.stroke(); }
+            MAP.hits.push({ x: p[0], y: p[1], s: L0 });
             var lcol = LCOL[colr] === LCOL.grey ? "#a3b0bd" : LCOL[colr];
             if (!small) {
               if (L0.la === "l") txt(c, L0.n, p[0] - 10, p[1] + 13, "600 11px " + FONT, lcol, "right");
@@ -3504,6 +3513,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             txt(c, cp(wl.wd) + " " + Math.round(wl.ws), bx + 30, by + 58, "600 12px " + FONT, wcol);
             if (fin(wl.g)) txt(c, "g " + Math.round(wl.g) + " kn", bx + 30, by + 70, "11px " + FONT, "#a3b0bd");
           } else txt(c, "–", bx + 30, by + 40, "12px " + FONT, "#a3b0bd");
+          if (MAP.note && Date.now() - MAP.noteAt < 4000) txt(c, MAP.note, bw / 2, H - 30, "600 13px " + FONT, "#e8edf2");
           // header: time and grade
           txt(c, (MAP.live ? "Now " : "") + hm(T) + " · " + gradeName(), 10, 16, "600 13px " + FONT, "#e8edf2", "left");
           txt(c, "Streams approximate · © OpenStreetMap", 10, H - 10, "10px " + FONT, "#7d8a97", "left");
@@ -3514,6 +3524,17 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var box = $("dialBox"); if (!box) return;
           var cv = document.createElement("canvas"); cv.id = "kmap"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Kayak map: tidal streams, wind and launch spots");
           box.appendChild(cv); MAP.cv = cv;
+          // tap a launch dot: make it the panel's spot, switch the tide readout to its forecast point, open its details
+          cv.addEventListener("click", function (ev) {
+            var r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, best = null, bd = 26 * 26;
+            (MAP.hits || []).forEach(function (h) { var d = (h.x - x) * (h.x - x) + (h.y - y) * (h.y - y); if (d < bd) { bd = d; best = h.s; } });
+            if (!best) return;
+            if (!best.wx) { MAP.note = best.n + ": not assessed yet"; MAP.noteAt = Date.now(); drawMap(); setTimeout(drawMap, 4100); return; }
+            K.spot = best.id; save(K);
+            if (TC.loc() !== best.wx) { var lb = document.querySelector('[data-loc="' + best.wx + '"]'); if (lb) lb.click(); }
+            paint();
+            openKv(best.wx, cv, best);
+          });
           var tb = document.createElement("div"); tb.id = "kmTools"; tb.className = "x-kmtools x-noblock";
           tb.innerHTML = '<button type="button" class="x-opt x-kmb" id="kmSwap" aria-label="Show the clock">Clock</button>' +
             '<button type="button" class="x-opt x-kmb" id="kmView">View</button>' +
@@ -3553,7 +3574,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             ev.stopPropagation(); ev.preventDefault();
             openKv(b.getAttribute("data-light"), b);
           }, true);
-          $("kp").addEventListener("click", function () { openKv(TC.loc(), $("kp")); });
+          $("kp").addEventListener("click", function () { var sp = spotById(K.spot); openKv(sp && sp.wx ? sp.wx : TC.loc(), $("kp"), sp && sp.wx ? sp : null); });
           $("kvClose").addEventListener("click", closeKv);
           $("kvSettings").addEventListener("click", function () { closeKv(); openKs(); });
           $("kvRefresh").addEventListener("click", function () { $("kvMsg").textContent = "Refreshing…"; fetchAll(); setTimeout(function () { $("kvMsg").textContent = ""; }, 4000); });
