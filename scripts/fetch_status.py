@@ -4,6 +4,7 @@
 Fetches (server side, because neither source sends CORS headers):
   * Scottish Water near-real-time overflow feed (public, no key)
   * Met Office weather warnings RSS for Dumfries, Galloway, Lothian & Borders (region "dg")
+  * Met Office inshore waters forecast, area 2 (Rattray Head to Berwick upon Tweed), for kayak mode (v2 page)
 
 Writes a small status.json beside index.html. Standard library only.
 The page decides the traffic-light colour itself, using its own settings,
@@ -27,6 +28,9 @@ except Exception:  # pragma: no cover
 SW_URL = "https://api.scottishwater.co.uk/overflow-event-monitoring/v1/near-real-time"
 MO_REGION = "dg"  # Dumfries, Galloway, Lothian & Borders
 MO_URL = "https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/" + MO_REGION
+
+IW_URL = "https://www.metoffice.gov.uk/weather/specialist-forecasts/coast-and-sea/inshore-waters-forecast"
+IW_AREA = "Rattray Head to Berwick upon Tweed"
 
 # Assets the clock tracks by default (the page's settings can track others,
 # so we also keep every East Lothian asset and anything within NEARBY_KM).
@@ -223,6 +227,44 @@ def fetch_warnings():
     return out, pub
 
 
+def _txt(h):
+    import html as _h
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def fetch_inshore():
+    """Met Office inshore waters forecast for IW_AREA, parsed from the public page."""
+    req = urllib.request.Request(IW_URL, headers={"User-Agent": "Mozilla/5.0 (tide-clock-status)", "Accept": "text/html"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        s = r.read().decode("utf-8", "replace")
+    issued = None
+    m = re.search(r"Issued at:\s*(?:<[^>]+>\s*)*([0-9]{1,2}:[0-9]{2})\s*\(UTC\)\s*on\s*\w+\s+(\d{1,2})\s+(\w{3})\w*\s+(\d{4})", s)
+    if m:
+        try:
+            t = dt.datetime.strptime("%s %s %s %s" % (m.group(2), m.group(3), m.group(4), m.group(1)), "%d %b %Y %H:%M")
+            issued = t.replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+        except Exception:
+            issued = None
+    for sec in re.findall(r"<section[^>]*marine-card[^>]*>(.*?)</section>", s, re.S):
+        h = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
+        if not h or IW_AREA.lower() not in _txt(h.group(1)).lower():
+            continue
+        out = {"area": _txt(h.group(1)), "issued_utc": issued, "warning": None, "forecast": {}, "outlook": {}}
+        cc = re.search(r'card-content">\s*<p>(.*?)</p>', sec, re.S)
+        if cc:
+            out["warning"] = _txt(cc.group(1)) or None
+        for key, cls in (("forecast", "forecast-block"), ("outlook", "outlook-block")):
+            b = re.search(cls + r'.*?<dl>(.*?)</dl>', sec, re.S)
+            if b:
+                for dtx, ddx in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", b.group(1), re.S):
+                    k = _txt(dtx).lower().replace(" ", "_")
+                    out[key][k] = _txt(ddx)
+        if not out["forecast"]:
+            raise ValueError("inshore area found but no forecast text")
+        return out
+    raise ValueError("inshore area not found: " + IW_AREA)
+
+
 def load_old(path):
     try:
         with open(path) as f:
@@ -272,6 +314,15 @@ def main():
         status["sources"]["met_office"] = {"ok": False, "url": MO_URL, "fetched_utc": now_iso(),
                                            "last_ok_utc": last_ok("met_office"),
                                            "carried": bool(status["warnings"]), "error": str(e)[:300]}
+    try:
+        iw = fetch_inshore()
+        iw.update({"ok": True, "url": IW_URL, "fetched_utc": now_iso(), "last_ok_utc": now_iso(), "error": None})
+        status["inshore"] = iw
+    except Exception as e:
+        o = old.get("inshore") if isinstance(old.get("inshore"), dict) else {}
+        o = dict(o)
+        o.update({"ok": False, "url": IW_URL, "fetched_utc": now_iso(), "carried": bool(o.get("forecast")), "error": str(e)[:300]})
+        status["inshore"] = o
     with open(path, "w") as f:
         json.dump(status, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")

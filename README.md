@@ -61,3 +61,11 @@ The defaults live in the `DEFAULTS` object near the top of the script in `index.
   The hourly commits normally count as activity; if it ever stops, open Actions and re-enable it.
 - To run locally: `python3 scripts/fetch_status.py status.json`
 - Approximate: check an official tide table before swimming or boating.
+
+## v2: Swim / Kayak (v2.html)
+`v2.html` is a copy of `index.html` with a Sea Kayak mode (kayak button at top right, or Settings → Kayak settings).
+`index.html` is unchanged. Kayak mode adds tidal stream estimates (no live feed), wind and gusts with the offshore
+component, wind against tide, waves and swell with period, visibility and haar risk, daylight, sea temperature,
+launch notes, an island crossing planner and the Met Office inshore waters forecast (`inshore` in status.json).
+Limits come from a Lothian Sea Kayak Club grade preset (Pathway, A, B, C, Custom). Wind limits follow LSKC's
+Beaufort figures; the rest are estimates, not club rules. The trip leader's judgement always overrides the app.
