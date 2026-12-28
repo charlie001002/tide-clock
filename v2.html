@@ -3123,14 +3123,20 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         function headline(E) { return E.level < 0 ? "Kayak: loading" : word(E.level) + " for " + gradeName(); }
 
         /* ---- launch notes and kit ---- */
-        function notes(loc, E, now) {
+        function notes(loc, E, now, sp) {
           var n = [], mar = D.mar[loc], wx = D.wx[loc], h = TC.heightAt(E.win.a);
           var wMax = 0;
           span(mar, "wave_height", E.win.a, E.win.b).forEach(function (x) { if (x.v > wMax) wMax = x.v; });
-          var wd = at(wx, "wind_direction_10m", E.win.a), onshore = fin(wd) && angDiff(wd, KDEF.landFrom[loc]) > 110;
+          var wd = at(wx, "wind_direction_10m", E.win.a), onshore = fin(wd) && angDiff(wd, sp ? sp.landFrom : KDEF.landFrom[loc]) > 110;
           if (wMax >= 0.5 && onshore) n.push("Onshore wind and " + wMax.toFixed(1) + " m waves: expect dumping surf on the beach at launch and landing.");
           else if (wMax >= 0.7) n.push("Waves " + wMax.toFixed(1) + " m: some surf likely on the beach.");
-          if (loc === "gullane") {
+          if (sp) {
+            if (sp.mud) {
+              if (fin(h) && h < K.mudM) n.push("Tide " + h.toFixed(1) + " m: Aberlady Bay is draining to soft mud. Wait for more than " + K.mudM.toFixed(1) + " m, or launch from Gullane Bents.");
+              else n.push("Aberlady Bay drains to soft mud below about " + K.mudM.toFixed(1) + " m: launch and land near high water, keep to paths and give roosting birds room.");
+            }
+            if (sp.note) n.push(sp.note);
+          } else if (loc === "gullane") {
             if (fin(h) && h < K.mudM) n.push("Tide " + h.toFixed(1) + " m: Aberlady Bay is draining to soft mud. Launch from Gullane beach or wait for more than " + K.mudM.toFixed(1) + " m.");
             else n.push("Aberlady Bay drains to soft mud below about " + K.mudM.toFixed(1) + " m: plan to land near high water there.");
           } else n.push("North Berwick: West Bay for sheltered launches; Milsey Bay is more exposed to easterlies.");
@@ -3140,16 +3146,64 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         }
 
         /* ---- crossing planner ---- */
+        /* Overflows near a launch spot: every Scottish Water overflow in status.json within csoKm of it */
+        var CSO_KM = 3;
+        function isoT(x) { if (typeof x !== "string" || !x) return null; var t = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(x) ? x : x + "Z"); return isFinite(t) ? t : null; }
+        function nearCso(sp) {
+          var st = TC.status(), out = [];
+          if (!st || !Array.isArray(st.overflows)) return out;
+          st.overflows.forEach(function (o) {
+            if (!o || !fin(o.lat) || !fin(o.lon)) return;
+            var km = Math.sqrt(Math.pow((o.lat - sp.lat) * 111.2, 2) + Math.pow((o.lon - sp.lon) * 111.2 * Math.cos(sp.lat * D2R), 2));
+            if (km <= CSO_KM) out.push({ o: o, km: km });
+          });
+          out.sort(function (a, b) { return a.km - b.km; });
+          return out;
+        }
+        function csoLevel(o, now) {
+          var c = String(o.status_code || "").toUpperCase();
+          if (c === "OF") return 2;
+          var end = isoT(o.end_utc) || isoT(o.prev_end_utc);
+          if (c === "RO" || (end !== null && now - end < 48 * HOUR)) return 1;
+          return c === "NO" ? 0 : -1;
+        }
+        function csoWorst(sp, now) { var w = -1; nearCso(sp).forEach(function (x) { var l = csoLevel(x.o, now); if (l > w) w = l; }); return w; }
+        function csoHtml(sp, now) {
+          var list = nearCso(sp), st = TC.status(), off = st && st.sources && st.sources.scottish_water && st.sources.scottish_water.ok === false;
+          var h = "<section><h3>Water quality <small>overflows within " + CSO_KM + " km of " + esc(sp.n) + " · secondary in kayak mode" + (off ? " · feed offline, last report" : "") + "</small></h3>";
+          if (!st) return h + "<p>Overflow data not loaded yet.</p></section>";
+          if (!list.length) return h + "<p>No Scottish Water overflows within " + CSO_KM + " km.</p></section>";
+          h += '<ul class="x-reasons">';
+          list.forEach(function (x) {
+            var o = x.o, l = csoLevel(o, now), s0 = isoT(o.start_utc) || isoT(o.prev_start_utc), e0 = isoT(o.end_utc) || isoT(o.prev_end_utc);
+            var ago = e0 === null ? "" : now - e0 < 48 * HOUR ? hm(e0) + " (" + Math.round((now - e0) / HOUR) + " h ago)" : Math.round((now - e0) / (24 * HOUR)) + " days ago";
+            var what = l === 2 ? "overflowing now" + (s0 ? (now - s0 > 20 * HOUR ? " for " + Math.round((now - s0) / HOUR) + " h" : " since " + hm(s0)) : "") : e0 !== null ? "last spill ended " + ago : "no recent spill";
+            h += "<li>" + '<span class="x-chip" data-c="' + colour(l) + '">' + (l === 2 ? "Spilling" : l === 1 ? "Recent" : l === 0 ? "Clear" : "–") + "</span><b>" + esc(o.asset_name) + "</b> " +
+              esc(what) + "<small> · " + x.km.toFixed(1) + " km · " + esc(o.receiving_water || "") + (fin(o.total_min_48h) ? " · " + Math.round(o.total_min_48h) + " min in 48 h" : "") + "</small></li>";
+          });
+          return h + "</ul></section>";
+        }
+        // daylight from the forecast's sunrise and sunset (either forecast point; they differ by seconds)
+        function isDay(t) {
+          var wx = D.wx.gullane || D.wx.nb;
+          if (!wx || !wx.sunrise || !wx.sunrise.length) return true; // no data yet: don't hide anything
+          for (var i = 0; i < wx.sunrise.length; i++) if (t >= wx.sunrise[i] && t <= wx.sunset[i]) return true;
+          return false;
+        }
         function planner(now) {
           var rows = [], lim = Math.min(K.lim.stream, 0.5);
           ["fidra", "lamb", "craig", "bass"].forEach(function (id) {
-            var site = K.sites[id];
-            slacks(now, now, now + 24 * HOUR).slice(0, 3).forEach(function (s) {
+            var site = K.sites[id], n = 0;
+            slacks(now, now, now + 36 * HOUR).forEach(function (s) {
+              if (n >= 3) return;
               var t0 = s.t, t1 = s.t;
               while (t0 > s.t - 3 * HOUR) { var r = stream(site, t0 - 5 * MIN, now); if (!r || r.rate > lim) break; t0 -= 5 * MIN; }
               while (t1 < s.t + 3 * HOUR) { var r2 = stream(site, t1 + 5 * MIN, now); if (!r2 || r2.rate > lim) break; t1 += 5 * MIN; }
               var leave = Math.max(now, t0 - K.crossMin * MIN / 2);
-              rows.push({ name: site.name, slack: s.t, from: t0, to: t1, leave: leave, back: t1 + K.crossMin * MIN / 2, turn: s.afterHW ? "after HW" : "after LW" });
+              var back = t1 + K.crossMin * MIN / 2;
+              if (!isDay(leave) || !isDay(back)) return; // no crossings in darkness
+              n++;
+              rows.push({ name: site.name, slack: s.t, from: t0, to: t1, leave: leave, back: back, turn: s.afterHW ? "after HW" : "after LW" });
             });
           });
           return rows;
@@ -3240,14 +3294,15 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             " min after low water to " + K.slackOffMin + " min after high water, the out-going (eastward) stream the other half. Rates scale with today\u2019s range. Spring rates are Hark\u2019s estimates for the outer Forth (rarely over 1 kn, stronger round islands and headlands), not Admiralty diamond values; check the chart or a tidal stream atlas before a crossing.</p></section>";
           // planner
           var P = planner(now);
-          h += "<section><h3>Island crossings <small>next 24 h · stream under " + kn1(Math.min(K.lim.stream, 0.5)) + "</small></h3>";
+          h += "<section><h3>Island crossings <small>daylight only, next 36 h · stream under " + kn1(Math.min(K.lim.stream, 0.5)) + "</small></h3>";
           if (K.grade === "pathway" || K.grade === "a") h += "<p>Open crossings aren\u2019t part of " + esc(gradeName()) + " trips; shown for planning with a leader.</p>";
           h += '<div class="x-tblwrap"><table class="x-tbl"><thead><tr><th>Island</th><th>Leave by</th><th>Slack</th><th>Quiet water</th><th>Back across by</th></tr></thead><tbody>';
+          if (!P.length) h += '<tr><td colspan="5" class="m">No daylight crossing windows in the next 36 hours.</td></tr>';
           P.forEach(function (p) {
             h += "<tr><th>" + esc(p.name) + '</th><td class="n">' + esc(hm(p.leave)) + '</td><td class="n">' + esc(hm(p.slack)) + "<small>" + esc(p.turn) + '</small></td><td class="n">' +
               esc(hm(p.from) + "–" + hm(p.to)) + '</td><td class="n">' + esc(hm(p.back)) + "</td></tr>";
           });
-          h += "</tbody></table></div><p>Crossing time " + K.crossMin + " min each way (Kayak settings). Allow for darkness: check the daylight line above.</p></section>";
+          h += "</tbody></table></div><p>Crossing time " + K.crossMin + " min each way (Kayak settings). Windows that start or finish in darkness are left out.</p></section>";
           // inshore
           if (E.inshore) {
             var f = E.inshore.forecast || {}, o = E.inshore.outlook || {};
@@ -3258,10 +3313,11 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           }
           // launch and kit
           h += '<section><h3>Launch, landing and kit</h3><ul class="x-reasons">';
-          notes(kvLoc, E, now).forEach(function (x) { h += "<li>" + esc(x) + "</li>"; });
+          notes(kvLoc, E, now, kvSpot).forEach(function (x) { h += "<li>" + esc(x) + "</li>"; });
           h += "</ul></section>";
-          // water quality, secondary
-          var sw = TC.swim(kvLoc);
+          // water quality, secondary: the overflows near this launch spot
+          var sw = kvSpot ? null : TC.swim(kvLoc);
+          if (kvSpot) h += csoHtml(kvSpot, now);
           if (sw) {
             h += '<section><h3>Water quality <small>swim light, secondary in kayak mode</small></h3><ul class="x-reasons">';
             sw.reasons.forEach(function (r) { h += '<li class="x-dim">' + chip(sw.colour === "red" ? 2 : sw.colour === "green" ? 0 : sw.colour === "grey" ? -1 : 1) + esc(r) + "</li>"; });
@@ -3383,9 +3439,9 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             { id: "gullane", n: "Gullane Bents", lat: 56.0405, lon: -2.838, wx: "gullane", landFrom: 150, site: "gp" },
             { id: "yellowcraig", n: "Yellowcraig", lat: 56.0628, lon: -2.781, wx: "nb", landFrom: 180, site: "nbi" },
             { id: "nbwest", n: "West Bay", lat: 56.0592, lon: -2.721, wx: "nb", landFrom: 180, site: "nbi", la: "l" },
-            { id: "milsey", n: "Milsey Bay", lat: 56.0588, lon: -2.705, wx: "nb", landFrom: 190, site: "nbi", la: "r" },
-            { id: "seacliff", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "nb", landFrom: 200, site: "tant" },
-            { id: "belhaven", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "nb", landFrom: 200, site: "dunbar" },
+            { id: "milsey", n: "Milsey Bay", lat: 56.0588, lon: -2.705, wx: "nb", landFrom: 190, site: "nbi", la: "r", note: "Milsey Bay is more exposed to easterlies than West Bay." },
+            { id: "seacliff", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "nb", landFrom: 200, site: "tant", note: "Forecast taken from the North Berwick point." },
+            { id: "belhaven", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "nb", landFrom: 200, site: "dunbar", note: "Belhaven Bay is very shallow: a long carry over sand near low water. Forecast taken from the North Berwick point." },
             { id: "elie", n: "Elie", lat: 56.188, lon: -2.823, wx: null, landFrom: 0 },
             { id: "kinghorn", n: "Kinghorn", lat: 56.071, lon: -3.172, wx: null, landFrom: 330 }
           ]
@@ -3492,6 +3548,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             c.beginPath(); c.arc(p[0], p[1], 7, 0, 2 * Math.PI); c.fill(); c.stroke();
             if (L0.id === K.spot) { c.strokeStyle = "#e8edf2"; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 11, 0, 2 * Math.PI); c.stroke(); }
             MAP.hits.push({ x: p[0], y: p[1], s: L0 });
+            var wq = csoWorst(L0, now);
+            if (wq >= 1) { c.fillStyle = wq === 2 ? "#e5484d" : "#f5a524"; c.strokeStyle = "#0b0f14"; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0] + 8, p[1] - 8, 3.5, 0, 2 * Math.PI); c.fill(); c.stroke(); }
             var lcol = LCOL[colr] === LCOL.grey ? "#a3b0bd" : LCOL[colr];
             if (!small) {
               if (L0.la === "l") txt(c, L0.n, p[0] - 10, p[1] + 13, "600 11px " + FONT, lcol, "right");
