@@ -2854,14 +2854,14 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           tripStart: "", tripHours: 3, crossMin: 30, slackOffMin: 30, mudM: 2.0, refreshMin: 30,
           sites: {
             // lat/lon: where the map draws the arrow. Add a row to add a stream point.
-            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.7, lat: 56.048, lon: -2.858, port: "fidra", dia: "11A" },
-            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.5, lat: 56.088, lon: -2.786, port: "fidra", dia: "11A" },
-            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.3, lat: 56.0855, lon: -2.7525, port: "fidra", dia: "11A" },
-            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 1.0, lat: 56.0655, lon: -2.735, port: "fidra", dia: "11A" },
-            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.8, lat: 56.088, lon: -2.7185, port: "fidra", dia: "11A" },
-            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 2.0, lat: 56.091, lon: -2.6408, port: "fidra", dia: "3J" },
-            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 1.2, lat: 56.064, lon: -2.625, port: "fidra", dia: "3J" },
-            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.8, lat: 56.018, lon: -2.53, port: "dunbar", dia: "3J" },
+            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.6, lat: 56.048, lon: -2.858, port: "fidra", dia: "11A" },
+            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.2, lat: 56.088, lon: -2.786, port: "fidra", dia: "11A" },
+            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.1, lat: 56.0855, lon: -2.7525, port: "fidra", dia: "11A" },
+            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 0.6, lat: 56.0655, lon: -2.735, port: "fidra", dia: "11A" },
+            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.2, lat: 56.088, lon: -2.7185, port: "fidra", dia: "11A" },
+            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 1.0, lat: 56.091, lon: -2.6408, port: "fidra", dia: "3J" },
+            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 0.8, lat: 56.064, lon: -2.625, port: "fidra", dia: "3J" },
+            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.7, lat: 56.018, lon: -2.53, port: "dunbar", dia: "3J" },
             seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95, port: "cockenzie", dia: "12A" },
             leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.8, lat: 55.995, lon: -3.15, port: "granton", dia: "12C", onDia: true },
             inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.2, lat: 56.03, lon: -3.095, port: "granton", dia: "12D", onDia: true },
@@ -2907,7 +2907,10 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             if (GRADES[c.grade]) LIMS.forEach(function (k) { if (!s.lim || !fin(s.lim[k])) c.lim[k] = GRADES[c.grade][k]; });
             ["tripHours", "crossMin", "slackOffMin", "mudM", "refreshMin"].forEach(function (k) { if (fin(s[k])) c[k] = s[k]; });
             if (typeof s.tripStart === "string" && (s.tripStart === "" || /^\d{1,2}:\d{2}$/.test(s.tripStart))) c.tripStart = s.tripStart;
-            if (s.sites) SITE_IDS.forEach(function (id) { if (s.sites[id] && fin(s.sites[id].spr)) c.sites[id].spr = s.sites[id].spr; });
+            // spring rates before the 29 Dec 2026 calibration (Pesda guide 0.75 kn near the Bass; club route cards 0.5 kn for Fidra
+            // and the Bass): a saved value still equal to its old default takes the new default
+            var OLD_SPR = { gp: 0.7, fidra: 1.5, lamb: 1.3, nbi: 1.0, craig: 1.8, bass: 2.0, tant: 1.2, dunbar: 0.8 };
+            if (s.sites) SITE_IDS.forEach(function (id) { if (s.sites[id] && fin(s.sites[id].spr) && s.sites[id].spr !== OLD_SPR[id]) c.sites[id].spr = s.sites[id].spr; });
           }
           return c;
         }
