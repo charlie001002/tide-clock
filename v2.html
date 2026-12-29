@@ -2840,12 +2840,12 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         /* Club grades. Wind limits follow LSKC's Beaufort figures (lskc.org/paddle-gradings).
            Everything else is Hark's conservative estimate, not club rules. */
         var GRADES = {
-          pathway: { name: "Pathway", wind: 8, gust: 12, wave: 0.5, offshore: 5, stream: 0.5, visKm: 2, marginMin: 60, km: 10 },
-          a: { name: "Grade A", wind: 10, gust: 15, wave: 0.5, offshore: 6, stream: 0.75, visKm: 2, marginMin: 60, km: 20 },
-          b: { name: "Grade B", wind: 16, gust: 22, wave: 1.0, offshore: 10, stream: 1.5, visKm: 1, marginMin: 45, km: 25 },
-          c: { name: "Grade C", wind: 21, gust: 28, wave: 1.5, offshore: 14, stream: 2.5, visKm: 1, marginMin: 30, km: 30 }
+          pathway: { name: "Pathway", wind: 8, gust: 12, wave: 0.5, offshore: 5, stream: 0.5, visKm: 2, marginMin: 60, surf: 0.3, km: 10 },
+          a: { name: "Grade A", wind: 10, gust: 15, wave: 0.5, offshore: 6, stream: 0.75, visKm: 2, marginMin: 60, surf: 0.4, km: 20 },
+          b: { name: "Grade B", wind: 16, gust: 22, wave: 1.0, offshore: 10, stream: 1.5, visKm: 1, marginMin: 45, surf: 0.6, km: 25 },
+          c: { name: "Grade C", wind: 21, gust: 28, wave: 1.5, offshore: 14, stream: 2.5, visKm: 1, marginMin: 30, surf: 0.9, km: 30 }
         };
-        var LIMS = ["wind", "gust", "wave", "offshore", "stream", "visKm", "marginMin"];
+        var LIMS = ["wind", "gust", "wave", "offshore", "stream", "visKm", "marginMin", "surf"];
         /* Tidal streams: Hark's approximation of the outer Forth pattern (in-going sets roughly west into the Firth,
            out-going roughly east), turning about 30 min after local HW and LW. Spring rates are estimates, editable in
            Kayak settings. No live feed: check the Admiralty chart or tidal stream atlas before a crossing. */
@@ -2901,6 +2901,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             if (typeof s.spot === "string") c.spot = s.spot;
             if (s.kview === "map" || s.kview === "clock") c.kview = s.kview;
             if (s.grade === "custom" || GRADES[s.grade]) c.grade = s.grade;
+            if (GRADES[c.grade]) c.lim = clone(GRADES[c.grade]); // limits added in later versions start at the grade's value
             if (s.lim) LIMS.forEach(function (k) { if (fin(s.lim[k]) && s.lim[k] >= 0) c.lim[k] = s.lim[k]; });
             if (s.customLim) { c.customLim = clone(GRADES.pathway); LIMS.forEach(function (k) { if (fin(s.customLim[k])) c.customLim[k] = s.customLim[k]; }); }
             if (GRADES[c.grade]) LIMS.forEach(function (k) { if (!s.lim || !fin(s.lim[k])) c.lim[k] = GRADES[c.grade][k]; });
@@ -3216,6 +3217,20 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             add("wave", "Waves", wv.length ? (Math.round(wMax * 10) / 10).toFixed(1) + " m" + (fin(per) ? " @ " + Math.round(per) + " s" : "") +
               (fin(sw) && sw >= 0.1 ? " · swell " + (Math.round(sw * 10) / 10).toFixed(1) + " m" + (fin(sp) ? " @ " + Math.round(sp) + " s" : "") : "") : "–",
               wv.length ? lv(wMax, L.wave, 0.75) : -1, "limit " + L.wave.toFixed(1) + " m", wv.length ? (Math.round(wMax * 10) / 10).toFixed(1) + " m" + (fin(per) ? " @ " + Math.round(per) + " s" : "") : "–");
+            /* Surf at the launch: the part of the sea heading straight onto this beach. The beach faces away from landFrom,
+               so waves from that seaward side break on it; waves along or off the shore barely do. Hark's estimate. */
+            if (wv.length && fin(landFrom)) {
+              var seaward = (landFrom + 180) % 360, sMaxH = 0, sAt = a, sFrom = null;
+              wv.forEach(function (x) {
+                var wdir = mar.wave_direction ? mar.wave_direction[x.i] : null; if (wdir === null || !fin(wdir)) return;
+                var c0 = Math.cos(angDiff(wdir, seaward) * D2R), hOn = c0 > 0 ? x.v * c0 : 0;
+                if (hOn > sMaxH) { sMaxH = hOn; sAt = x.t; sFrom = wdir; }
+              });
+              var sl = lv(sMaxH, L.surf, 0.75);
+              if (sl >= 1) add("surf", "Surf at launch", (Math.round(sMaxH * 10) / 10).toFixed(1) + " m onshore from " + cp(sFrom) + " around " + hm(sAt),
+                sl, "breaking waves likely on launch or landing. Limit " + L.surf.toFixed(1) + " m (Hark\u2019s estimate)",
+                (Math.round(sMaxH * 10) / 10).toFixed(1) + " m from " + cp(sFrom));
+            }
           } else add("wave", "Waves", D.marErr ? "unavailable" : "loading", -1, "");
           // stream at the launch
           var sn = stream(site, a, now), sMax = 0;
@@ -3374,6 +3389,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               });
               var wat = null; E2.checks.forEach(function (x) { if (x.key === "wat" && x.level > 0) wat = x; });
               if (wat) h += '<div class="x-kt x-kt--w" data-l="' + wat.level + '"><span>Wind against tide</span><b>' + esc(wat.val) + "</b></div>";
+              var surf = null; E2.checks.forEach(function (x) { if (x.key === "surf" && x.level > 0) surf = x; });
+              if (surf) h += '<div class="x-kt x-kt--w" data-l="' + surf.level + '"><span>Surf at launch</span><b>' + esc(surf.val) + "</b></div>";
               g2.innerHTML = h;
             }
             if (kv && !kv.hidden) renderKv();
@@ -3456,7 +3473,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           offshore: ["Max offshore wind (kn)", "Hark\u2019s estimate, not club rules"],
           stream: ["Max tidal stream (kn)", "Hark\u2019s estimate, not club rules"],
           visKm: ["Min visibility (km)", "Hark\u2019s estimate, not club rules"],
-          marginMin: ["Daylight margin after return (min)", "Hark\u2019s estimate, not club rules"]
+          marginMin: ["Daylight margin after return (min)", "Hark\u2019s estimate, not club rules"],
+          surf: ["Max surf at the launch (m)", "Hark\u2019s estimate, not club rules"]
         };
         function fld(id, label, val, hint, attrs) {
           return '<div class="x-fld"><label for="' + id + '">' + esc(label) + '</label><input class="x-in" type="text" inputmode="decimal" id="' + id + '" value="' + esc(val) + '"' + (attrs || "") + " />" +
@@ -3501,7 +3519,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         }
         function readKs() {
           var bad = 0, d = draft;
-          var R = { wind: [0, 60], gust: [0, 80], wave: [0, 10], offshore: [0, 60], stream: [0, 6], visKm: [0, 50], marginMin: [0, 600] };
+          var R = { wind: [0, 60], gust: [0, 80], wave: [0, 10], offshore: [0, 60], stream: [0, 6], visKm: [0, 50], marginMin: [0, 600], surf: [0, 5] };
           LIMS.forEach(function (k) { var v = num("ksL-" + k, R[k][0], R[k][1]); if (v === null) bad++; else d.lim[k] = v; });
           var v;
           v = num("ksHours", 0.25, 24); if (v === null) bad++; else d.tripHours = v;
