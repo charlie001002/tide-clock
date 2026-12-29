@@ -3249,9 +3249,9 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           if (ww.length) add("warn", "Met Office warning", ww.map(function (x) { return TC.warnTxt(x, now); }).join("; "), 1, "");
           return out;
         }
-        function word(level) { return level === 2 ? "No-go" : level === 1 ? "Caution" : level === 0 ? "Go" : "No data"; }
+        function word(level) { return level === 2 ? "Over limits" : level === 1 ? "Near limits" : level === 0 ? "Within limits" : "No data"; }
         function colour(level) { return level === 2 ? "red" : level === 1 ? "amber" : level === 0 ? "green" : "grey"; }
-        function headline(E) { return E.level < 0 ? "Kayak: loading" : word(E.level) + " for " + gradeName(); }
+        function headline(E) { return E.level < 0 ? "Kayak: loading" : word(E.level) + " \u00b7 " + gradeName(); }
 
         /* ---- launch notes and kit ---- */
         function notes(loc, E, now, sp) {
@@ -3400,7 +3400,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
 
         /* ---- detail overlay ---- */
         var kv = null, ks = null, kvLoc = "gullane", kvRet = null;
-        function chip(l) { return '<span class="x-chip" data-c="' + colour(l) + '">' + esc(l === 2 ? "No-go" : l === 1 ? "Caution" : l === 0 ? "OK" : "–") + "</span>"; }
+        function chip(l) { return '<span class="x-chip" data-c="' + colour(l) + '">' + esc(l === 2 ? "Over" : l === 1 ? "Near" : l === 0 ? "Within" : "–") + "</span>"; }
         function spotById(id) { for (var i = 0; i < MAPD.launches.length; i++) if (MAPD.launches[i].id === id) return MAPD.launches[i]; return null; }
         function spotOpt(sp) { return { landFrom: sp.landFrom, site: K.sites[sp.site] || null }; }
         var kvSpot = null;
@@ -3410,7 +3410,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           $("kvDot").setAttribute("data-c", colour(E.level));
           $("kvName").textContent = (kvSpot && kvSpot.wx ? kvSpot.n : LOCS[kvLoc].name) + " — " + headline(E);
           $("kvWord").textContent = "trip " + hm(E.win.a) + "–" + hm(E.win.b);
-          var h = '<section><p class="x-kvlead"><b>The trip leader\u2019s judgement always overrides this app.</b> Limits: ' + esc(gradeName()) +
+          var h = '<section><p class="x-kvlead"><b>Information only, for assessment by a qualified trip leader. This app makes no recommendation of any kind, including whether to paddle.</b> Limits: ' + esc(gradeName()) +
             (K.grade === "custom" ? "" : " (wind from LSKC grades; the rest is Hark\u2019s estimate, not club rules)") + ".</p>";
           var pid = kvSpot && kvSpot.port ? kvSpot.port : "fidra", nt = nextTides(pid, now);
           if (nt.length) h += "<p><b>Tide here</b> (Admiralty " + esc(PORTS[pid].n) + " differences on Leith" + (PORTS[pid].approx ? ", approximate" : "") + "): " +
@@ -3488,7 +3488,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           h += "<section><h3>Grade <small>Lothian Sea Kayak Club</small></h3><div class=\"x-fld\"><label for=\"ksGrade\">Preset</label><select class=\"x-in\" id=\"ksGrade\">";
           ["pathway", "a", "b", "c", "custom"].forEach(function (g) { h += '<option value="' + g + '"' + (c.grade === g ? " selected" : "") + ">" + (g === "custom" ? "Custom" : GRADES[g].name) + "</option>"; });
           h += "</select></div><p>" + (GRADES[c.grade] ? esc(GRADES[c.grade].name) + ": up to about " + GRADES[c.grade].km + " km a day. " : "") +
-            "Changing any limit switches the preset to Custom. The trip leader\u2019s judgement always overrides the app.</p><div class=\"x-kgrid\">";
+            "Changing any limit switches the preset to Custom. This app only provides information for assessment by a qualified trip leader. It makes no recommendation of any kind.</p><div class=\"x-kgrid\">";
           LIMS.forEach(function (k) { h += fld("ksL-" + k, LIM_LAB[k][0], c.lim[k], LIM_LAB[k][1], ' data-lim="' + k + '"'); });
           h += "</div></section><section><h3>Trip</h3><div class=\"x-kgrid\">" +
             fld("ksStart", "Planned start (HH:MM, blank = now)", c.tripStart, "", ' inputmode="text"') +
