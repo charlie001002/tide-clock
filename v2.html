@@ -2814,7 +2814,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
 
         /* v2: read-only hooks for the kayak module (a separate script below) */
         window.TC = {
-          astro: astro, heightAt: function (t) { return astro(t); }, hm: hm, LOCS: LOCS, loc: function () { return st.loc; },
+          leith: function (t) { return tideLeith(t).total; }, astro: astro, heightAt: function (t) { return astro(t); }, hm: hm, LOCS: LOCS, loc: function () { return st.loc; },
           status: function () { return SEA.status; },
           warnings: function (now) { var sd = statusData(now); return sd ? sd.warnings.filter(function (w) { return warnCounts(w, now).counts; }) : []; },
           warnTxt: warnTxt, swim: function (id) { try { return lightFor(id, Date.now()); } catch (e) { return null; } },
@@ -2854,23 +2854,23 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           tripStart: "", tripHours: 3, crossMin: 30, slackOffMin: 30, mudM: 2.0, refreshMin: 30,
           sites: {
             // lat/lon: where the map draws the arrow. Add a row to add a stream point.
-            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.7, lat: 56.048, lon: -2.858 },
-            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.5, lat: 56.088, lon: -2.786 },
-            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.3, lat: 56.0855, lon: -2.7525 },
-            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 1.0, lat: 56.0655, lon: -2.735 },
-            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.8, lat: 56.088, lon: -2.7185 },
-            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 2.0, lat: 56.091, lon: -2.6408 },
-            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 1.2, lat: 56.064, lon: -2.625 },
-            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.8, lat: 56.018, lon: -2.53 },
-            seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95 },
-            leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.7, lat: 55.995, lon: -3.15 },
-            inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.5, lat: 56.03, lon: -3.095 },
-            inchcolm: { name: "Inchcolm / Mortimer's Deep", inD: 265, outD: 85, spr: 1.2, lat: 56.022, lon: -3.30 },
-            bridges: { name: "Forth Bridges", inD: 250, outD: 70, spr: 2.0, lat: 56.0, lon: -3.375 },
-            kinghorn: { name: "Off Kinghorn", inD: 245, outD: 65, spr: 1.0, lat: 56.06, lon: -3.15 },
-            largo: { name: "Off Elie / Largo Bay", inD: 260, outD: 80, spr: 1.0, lat: 56.165, lon: -2.86 },
-            may: { name: "Isle of May", island: true, inD: 250, outD: 70, spr: 1.5, lat: 56.17, lon: -2.555 },
-            fifeness: { name: "Fife Ness", inD: 200, outD: 20, spr: 2.0, lat: 56.27, lon: -2.585 }
+            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.7, lat: 56.048, lon: -2.858, port: "fidra" },
+            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.5, lat: 56.088, lon: -2.786, port: "fidra" },
+            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.3, lat: 56.0855, lon: -2.7525, port: "fidra" },
+            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 1.0, lat: 56.0655, lon: -2.735, port: "fidra" },
+            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.8, lat: 56.088, lon: -2.7185, port: "fidra" },
+            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 2.0, lat: 56.091, lon: -2.6408, port: "fidra" },
+            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 1.2, lat: 56.064, lon: -2.625, port: "fidra" },
+            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.8, lat: 56.018, lon: -2.53, port: "dunbar" },
+            seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95, port: "cockenzie" },
+            leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.7, lat: 55.995, lon: -3.15, port: "granton" },
+            inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.5, lat: 56.03, lon: -3.095, port: "granton" },
+            inchcolm: { name: "Inchcolm / Mortimer's Deep", inD: 265, outD: 85, spr: 1.2, lat: 56.022, lon: -3.30, port: "burntisland" },
+            bridges: { name: "Forth Bridges", inD: 250, outD: 70, spr: 2.0, lat: 56.0, lon: -3.375, port: "rosyth" },
+            kinghorn: { name: "Off Kinghorn", inD: 245, outD: 65, spr: 1.0, lat: 56.06, lon: -3.15, port: "kirkcaldy" },
+            largo: { name: "Off Elie / Largo Bay", inD: 260, outD: 80, spr: 1.0, lat: 56.165, lon: -2.86, port: "methil" },
+            may: { name: "Isle of May", island: true, inD: 250, outD: 70, spr: 1.5, lat: 56.17, lon: -2.555, port: "anstruther" },
+            fifeness: { name: "Fife Ness", inD: 200, outD: 20, spr: 2.0, lat: 56.27, lon: -2.585, port: "anstruther" }
           },
           // wind direction (from) that blows straight offshore at each launch
           landFrom: { gullane: 150, nb: 180 }
@@ -2925,7 +2925,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         var TT = { at: 0, t: [], h: [], hw: [] };
         function turns(now) {
           if (now - TT.at < 15 * MIN && TT.t.length) return TT;
-          var step = 10 * MIN, a = now - 16 * HOUR, end = now + 40 * HOUR, f = TC.astro;
+          var step = 10 * MIN, a = now - 16 * HOUR, end = now + 40 * HOUR, f = TC.leith; // Leith itself; ports apply their differences
           function sl(x) { return f(x + 30000) - f(x - 30000); }
           var sa = sl(a), out = { at: now, t: [], h: [], hw: [] };
           for (var b = a + step; b <= end; b += step) {
@@ -2942,8 +2942,46 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           return out;
         }
         /* stream at a site and time: {to, rate, phase, next (slack ms), prev} */
+        /* Admiralty secondary-port differences on Leith (chart 5615, updated Nov 2026): time differences in minutes for
+           Leith HW (or LW) at 0300/1500 and 0900/2100 UT; height differences in metres at MHWS, MHWN, MLWN, MLWS.
+           Rosyth is a standard port: its offsets from Leith are approximate (NOAA tables). */
+        var PORTS = {
+          fidra: { n: "Fidra", hw: [-1, 0], lw: [-2, 1], h: [-0.2, -0.2, 0, 0] },
+          dunbar: { n: "Dunbar", hw: [-5, 3], lw: [3, -3], h: [-0.3, -0.3, 0, 0.1] },
+          cockenzie: { n: "Cockenzie", hw: [-7, -15], lw: [-13, -5], h: [-0.2, 0, 0, 0] },
+          granton: { n: "Granton", hw: [0, 0], lw: [0, 0], h: [0, 0, 0, 0] },
+          rosyth: { n: "Rosyth", hw: [9, 9], lw: [-3, -3], h: [0.2, 0.3, 0.2, 0], approx: 1 },
+          burntisland: { n: "Burntisland", hw: [13, 4], lw: [-2, 7], h: [0.1, 0, 0.1, 0.2] },
+          kirkcaldy: { n: "Kirkcaldy", hw: [5, 0], lw: [-4, -1], h: [-0.3, -0.3, -0.2, -0.2] },
+          methil: { n: "Methil", hw: [-5, -1], lw: [-1, -1], h: [-0.1, -0.1, -0.1, -0.1] },
+          anstruther: { n: "Anstruther Easter", hw: [-18, -12], lw: [-6, -8], h: [-0.3, -0.2, 0, 0] }
+        };
+        function dT(pair, t) {
+          var d = new Date(t), h = ((d.getUTCHours() + d.getUTCMinutes() / 60) % 12 + 12) % 12; // 3 h = first value, 9 h = second
+          var x = h >= 3 && h <= 9 ? (h - 3) / 6 : (h > 9 ? 1 - (h - 9) / 6 : 1 - (h + 3) / 6);
+          return pair[0] + (pair[1] - pair[0]) * x;
+        }
+        var PT = {};
+        function portTurns(pid, now) {
+          var T = turns(now), P0 = PORTS[pid] || PORTS.fidra, c = PT[pid];
+          if (c && c.at === T.at) return c;
+          var o = { at: T.at, t: [], h: [], hw: T.hw.slice() };
+          for (var i = 0; i < T.t.length; i++) {
+            var H = T.h[i], dh, f;
+            if (T.hw[i]) { f = (H - 4.4) / 1.2; dh = P0.h[1] + f * (P0.h[0] - P0.h[1]); o.t.push(T.t[i] + dT(P0.hw, T.t[i]) * MIN); }
+            else { f = (2.0 - H) / 1.2; dh = P0.h[2] + f * (P0.h[3] - P0.h[2]); o.t.push(T.t[i] + dT(P0.lw, T.t[i]) * MIN); }
+            o.h.push(H + dh);
+          }
+          PT[pid] = o;
+          return o;
+        }
+        function nextTides(pid, now) {
+          var T = portTurns(pid, now), out = [];
+          for (var i = 0; i < T.t.length && out.length < 2; i++) if (T.t[i] > now) out.push({ t: T.t[i], h: T.h[i], hw: T.hw[i] });
+          return out;
+        }
         function stream(site, t, now) {
-          var T = turns(now), off = K.slackOffMin * MIN;
+          var T = portTurns(site.port || "fidra", now), off = K.slackOffMin * MIN;
           for (var i = 0; i < T.t.length - 1; i++) {
             var s0 = T.t[i] + off, s1 = T.t[i + 1] + off;
             if (t >= s0 && t < s1) {
@@ -2957,8 +2995,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           }
           return null;
         }
-        function slacks(now, from, to) {
-          var T = turns(now), out = [];
+        function slacks(now, from, to, pid) {
+          var T = portTurns(pid || "fidra", now), out = [];
           for (var i = 0; i < T.t.length; i++) { var s = T.t[i] + K.slackOffMin * MIN; if (s >= from && s <= to) out.push({ t: s, afterHW: T.hw[i] }); }
           return out;
         }
@@ -3220,7 +3258,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var rows = [], lim = Math.min(K.lim.stream, 0.5);
           ["fidra", "lamb", "craig", "bass", "inchkeith", "may"].forEach(function (id) {
             var site = K.sites[id], n = 0;
-            slacks(now, now, now + 36 * HOUR).forEach(function (s) {
+            slacks(now, now, now + 36 * HOUR, site.port).forEach(function (s) {
               if (n >= 3) return;
               var t0 = s.t, t1 = s.t;
               while (t0 > s.t - 3 * HOUR) { var r = stream(site, t0 - 5 * MIN, now); if (!r || r.rate > lim) break; t0 -= 5 * MIN; }
@@ -3305,6 +3343,9 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           $("kvWord").textContent = "trip " + hm(E.win.a) + "–" + hm(E.win.b);
           var h = '<section><p class="x-kvlead"><b>The trip leader\u2019s judgement always overrides this app.</b> Limits: ' + esc(gradeName()) +
             (K.grade === "custom" ? "" : " (wind from LSKC grades; the rest is Hark\u2019s estimate, not club rules)") + ".</p>";
+          var pid = kvSpot && kvSpot.port ? kvSpot.port : "fidra", nt = nextTides(pid, now);
+          if (nt.length) h += "<p><b>Tide here</b> (Admiralty " + esc(PORTS[pid].n) + " differences on Leith" + (PORTS[pid].approx ? ", approximate" : "") + "): " +
+            nt.map(function (x) { return (x.hw ? "HW " : "LW ") + hm(x.t) + " " + x.h.toFixed(1) + " m"; }).join(" · ") + "</p>";
           h += '<ul class="x-reasons">';
           E.checks.forEach(function (c) { h += "<li>" + chip(c.level) + "<b>" + esc(c.label) + ":</b> " + esc(c.val) + (c.why ? "<small> · " + esc(c.why) + "</small>" : "") + "</li>"; });
           h += "</ul></section>";
@@ -3465,27 +3506,27 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           ],
           // wx: which forecast point the light uses (only gullane and nb are fetched); null = not assessed yet
           launches: [
-            { id: "aberlady", n: "Aberlady Bay", lat: 56.0125, lon: -2.857, wx: "gullane", landFrom: 160, site: "gp", mud: 1 },
-            { id: "gullane", n: "Gullane Bents", lat: 56.0405, lon: -2.838, wx: "gullane", landFrom: 150, site: "gp" },
-            { id: "yellowcraig", n: "Yellowcraig", lat: 56.0628, lon: -2.781, wx: "nb", landFrom: 180, site: "nbi" },
-            { id: "nbwest", n: "West Bay", lat: 56.0592, lon: -2.721, wx: "nb", landFrom: 180, site: "nbi", la: "l" },
-            { id: "milsey", n: "Milsey Bay", lat: 56.0588, lon: -2.705, wx: "nb", landFrom: 190, site: "nbi", la: "r", note: "Milsey Bay is more exposed to easterlies than West Bay." },
-            { id: "seacliff", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "tant", landFrom: 200, site: "tant" },
-            { id: "belhaven", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "dunbar", landFrom: 200, site: "dunbar", note: "Belhaven Bay is very shallow: a long carry over sand near low water." },
-            { id: "dunbarh", n: "Dunbar harbour", lat: 56.0035, lon: -2.515, wx: "dunbar", landFrom: 190, site: "dunbar", la: "r", note: "Harbour launch; mind fishing boats and the swell at the entrance in onshore wind." },
-            { id: "longniddry", n: "Longniddry Bents", lat: 55.9805, lon: -2.905, wx: "seton", landFrom: 160, site: "seton" },
-            { id: "portseton", n: "Port Seton", lat: 55.9705, lon: -2.957, wx: "seton", landFrom: 180, site: "seton", la: "l" },
-            { id: "fisherrow", n: "Fisherrow", lat: 55.9455, lon: -3.071, wx: "porty", landFrom: 200, site: "leith", la: "r" },
-            { id: "portobello", n: "Portobello", lat: 55.954, lon: -3.105, wx: "porty", landFrom: 210, site: "leith", la: "l" },
-            { id: "cramond", n: "Cramond", lat: 55.9815, lon: -3.299, wx: "cramond", landFrom: 170, site: "inchcolm", note: "Cramond Island causeway floods fast: check the safe crossing times." },
-            { id: "squeensferry", n: "South Queensferry", lat: 55.9905, lon: -3.392, wx: "qf", landFrom: 180, site: "bridges", la: "l", note: "Strongest streams in the Forth run under the bridges; plan round slack." },
-            { id: "nqueensferry", n: "North Queensferry", lat: 56.0075, lon: -3.398, wx: "qf", landFrom: 0, site: "bridges", la: "r" },
-            { id: "aberdour", n: "Aberdour", lat: 56.0525, lon: -3.289, wx: "kinghorn", landFrom: 340, site: "inchcolm" },
-            { id: "kinghorn", n: "Kinghorn", lat: 56.0695, lon: -3.172, wx: "kinghorn", landFrom: 330, site: "kinghorn" },
-            { id: "largo", n: "Lower Largo", lat: 56.2125, lon: -2.935, wx: "elie", landFrom: 340, site: "largo" },
-            { id: "elie", n: "Elie", lat: 56.1875, lon: -2.823, wx: "elie", landFrom: 0, site: "largo" },
-            { id: "anstruther", n: "Anstruther", lat: 56.2215, lon: -2.700, wx: "crail", landFrom: 330, site: "may" },
-            { id: "crail", n: "Crail", lat: 56.2565, lon: -2.628, wx: "crail", landFrom: 320, site: "fifeness" }
+            { id: "aberlady", port: "fidra", n: "Aberlady Bay", lat: 56.0125, lon: -2.857, wx: "gullane", landFrom: 160, site: "gp", mud: 1 },
+            { id: "gullane", port: "fidra", n: "Gullane Bents", lat: 56.0405, lon: -2.838, wx: "gullane", landFrom: 150, site: "gp" },
+            { id: "yellowcraig", port: "fidra", n: "Yellowcraig", lat: 56.0628, lon: -2.781, wx: "nb", landFrom: 180, site: "nbi" },
+            { id: "nbwest", port: "fidra", n: "West Bay", lat: 56.0592, lon: -2.721, wx: "nb", landFrom: 180, site: "nbi", la: "l" },
+            { id: "milsey", port: "fidra", n: "Milsey Bay", lat: 56.0588, lon: -2.705, wx: "nb", landFrom: 190, site: "nbi", la: "r", note: "Milsey Bay is more exposed to easterlies than West Bay." },
+            { id: "seacliff", port: "fidra", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "tant", landFrom: 200, site: "tant" },
+            { id: "belhaven", port: "dunbar", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "dunbar", landFrom: 200, site: "dunbar", note: "Belhaven Bay is very shallow: a long carry over sand near low water." },
+            { id: "dunbarh", port: "dunbar", n: "Dunbar harbour", lat: 56.0035, lon: -2.515, wx: "dunbar", landFrom: 190, site: "dunbar", la: "r", note: "Harbour launch; mind fishing boats and the swell at the entrance in onshore wind." },
+            { id: "longniddry", port: "cockenzie", n: "Longniddry Bents", lat: 55.9805, lon: -2.905, wx: "seton", landFrom: 160, site: "seton" },
+            { id: "portseton", port: "cockenzie", n: "Port Seton", lat: 55.9705, lon: -2.957, wx: "seton", landFrom: 180, site: "seton", la: "l" },
+            { id: "fisherrow", port: "granton", n: "Fisherrow", lat: 55.9455, lon: -3.071, wx: "porty", landFrom: 200, site: "leith", la: "r" },
+            { id: "portobello", port: "granton", n: "Portobello", lat: 55.954, lon: -3.105, wx: "porty", landFrom: 210, site: "leith", la: "l" },
+            { id: "cramond", port: "granton", n: "Cramond", lat: 55.9815, lon: -3.299, wx: "cramond", landFrom: 170, site: "inchcolm", note: "Cramond Island causeway floods fast: check the safe crossing times." },
+            { id: "squeensferry", port: "rosyth", n: "South Queensferry", lat: 55.9905, lon: -3.392, wx: "qf", landFrom: 180, site: "bridges", la: "l", note: "Strongest streams in the Forth run under the bridges; plan round slack." },
+            { id: "nqueensferry", port: "rosyth", n: "North Queensferry", lat: 56.0075, lon: -3.398, wx: "qf", landFrom: 0, site: "bridges", la: "r" },
+            { id: "aberdour", port: "burntisland", n: "Aberdour", lat: 56.0525, lon: -3.289, wx: "kinghorn", landFrom: 340, site: "inchcolm" },
+            { id: "kinghorn", port: "kirkcaldy", n: "Kinghorn", lat: 56.0695, lon: -3.172, wx: "kinghorn", landFrom: 330, site: "kinghorn" },
+            { id: "largo", port: "methil", n: "Lower Largo", lat: 56.2125, lon: -2.935, wx: "elie", landFrom: 340, site: "largo" },
+            { id: "elie", port: "anstruther", n: "Elie", lat: 56.1875, lon: -2.823, wx: "elie", landFrom: 0, site: "largo" },
+            { id: "anstruther", port: "anstruther", n: "Anstruther", lat: 56.2215, lon: -2.700, wx: "crail", landFrom: 330, site: "may" },
+            { id: "crail", port: "anstruther", n: "Crail", lat: 56.2565, lon: -2.628, wx: "crail", landFrom: 320, site: "fifeness" }
           ]
         };
         var COAST = null;
