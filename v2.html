@@ -3208,9 +3208,9 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             if (ss !== null) {
               var dark = sr === null || a < sr || a >= ss || (ss - a > 20 * HOUR);
               var left = ss - b, dl = dark ? 2 : left < 0 ? 2 : left < L.marginMin * MIN ? 1 : 0;
-              add("day", "Daylight", dark ? "dark now (sunset was " + hm(ss - (a >= ss ? 0 : 24 * HOUR)) + ")" : "sunset " + hm(ss) + ", " + dur(ss - a) + " left · back " + hm(b),
+              add("day", "Daylight", dark ? "dark now (sunset was " + hm(ss - (a >= ss ? 0 : 24 * HOUR)) + ")" : "sunset " + hm(ss) + ", " + dur(ss - a) + " left · back " + hm(b) + (left < 0 ? ", " + dur(-left) + " after sunset" : ""),
                 dl, dark ? "plan for after sunrise" : "need " + L.marginMin + " min spare after return",
-                dark ? "dark · sunrise " + (wx.sunrise.length ? hm(wx.sunrise.filter(function (x) { return x > a; })[0] || wx.sunrise[0]) : "–") : "sunset " + hm(ss) + " · " + dur(ss - b) + " spare");
+                dark ? "dark · sunrise " + (wx.sunrise.length ? hm(wx.sunrise.filter(function (x) { return x > a; })[0] || wx.sunrise[0]) : "–") : "sunset " + hm(ss) + " · " + (left < 0 ? "back " + hm(b) + ", " + dur(-left) + " after sunset" : dur(left) + " spare"));
             }
           } else add("wind", "Wind", D.wxErr ? "unavailable" : "loading", -1, "");
           if (mar) {
