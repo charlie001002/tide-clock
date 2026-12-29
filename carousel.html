@@ -179,6 +179,8 @@
     var bs = document.querySelectorAll("#ctrl button[data-v]");
     for (var b = 0; b < bs.length; b++) bs[b].className = bs[b].getAttribute("data-v") === view ? "on" : "";
     veil.style.opacity = 1;
+    // fresh copy on every flip, so page updates reach the display without a manual reload
+    url += (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
     setTimeout(function(){ frame.src = url; }, 800);
     frame.onload = function(){ setTimeout(function(){ veil.style.opacity = 0; }, 300); };
   }
