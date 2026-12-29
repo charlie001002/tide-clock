@@ -14,6 +14,7 @@
   #veil { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .8s; }
   #ctrl { position:fixed; right:10px; bottom:10px; display:flex; gap:8px; opacity:.18; transition:opacity .3s; z-index:5; }
   #ctrl:hover, #ctrl.show { opacity:.9; }
+  #ctrl button.on { background:#2f6fd6; border-color:#2f6fd6; }
   #ctrl button { font-size:15px; padding:8px 12px; border-radius:18px; border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.55); color:#fff; }
   #panel { position:fixed; inset:0; background:rgba(8,14,24,.97); color:#e8eef5; overflow:auto; display:none; z-index:10; -webkit-overflow-scrolling:touch; }
   #panel .wrap { max-width:640px; margin:0 auto; padding:24px 20px 60px; }
@@ -32,14 +33,22 @@
 <body>
 <iframe id="frame" allow="fullscreen"></iframe>
 <div id="veil"></div>
-<div id="ctrl"><button id="swap" title="Switch now">⇄</button><button id="gear" title="Settings">⚙︎</button></div>
+<div id="ctrl"><button data-v="swim">Swim</button><button data-v="kayak">Kayak</button><button data-v="lights">Lights</button><button id="gear" title="Settings">⚙︎</button></div>
 
 <div id="panel"><div class="wrap">
   <h1>Sea Display settings</h1>
   <p class="note">Saved on this device only. Gullane sun times.</p>
   <div class="today" id="today"></div>
 
-  <h2>Lighthouses: dusk to dawn</h2>
+  <h2>Rotation</h2>
+  <p class="note">Minutes on each page before flipping to the next. 0 leaves a page out.</p>
+  <table class="days">
+    <tr><td></td><td>Swim</td><td>Kayak</td><td>Lights</td></tr>
+    <tr><td>Daytime</td><td><input type="number" id="d_swim" min="0" max="120" style="width:60px"></td><td><input type="number" id="d_kayak" min="0" max="120" style="width:60px"></td><td><input type="number" id="d_lights" min="0" max="120" style="width:60px"></td></tr>
+    <tr><td>Dusk to dawn</td><td><input type="number" id="n_swim" min="0" max="120" style="width:60px"></td><td><input type="number" id="n_kayak" min="0" max="120" style="width:60px"></td><td><input type="number" id="n_lights" min="0" max="120" style="width:60px"></td></tr>
+  </table>
+
+  <h2>Dusk and dawn</h2>
   <label>Dark means
     <select id="twilight">
       <option value="-0.833">Sunset to sunrise</option>
@@ -50,12 +59,14 @@
   <label>End lighthouses <input type="number" id="dawnOff" min="-120" max="120" step="5" style="width:70px"> min after dawn (negative = before)</label>
 
   <h2>Early tide mornings</h2>
-  <p class="note">On ticked days, switch to the tide clock at this time even if it's still dark, ready for a swim.</p>
+  <p class="note">On ticked days, switch to the daytime rotation at this time even if it's still dark, ready for a swim.</p>
   <table class="days" id="days"></table>
 
-  <h2>Manual switch (⇄)</h2>
-  <label>Hold a manual switch for
+  <h2>Manual choice (Swim, Kayak, Lights buttons)</h2>
+  <label>Hold a manual choice for
     <select id="hold">
+      <option value="5">5 minutes</option>
+      <option value="15">15 minutes</option>
       <option value="30">30 minutes</option>
       <option value="60">1 hour</option>
       <option value="120">2 hours</option>
@@ -63,7 +74,8 @@
     </select></label>
 
   <h2>Pages</h2>
-  <label>Tide clock <input type="text" id="urlTide"></label>
+  <label>Swim <input type="text" id="urlSwim"></label>
+  <label>Kayak <input type="text" id="urlKayak"></label>
   <label>Lighthouses <input type="text" id="urlLights"></label>
 
   <div class="btns">
@@ -79,9 +91,11 @@
   var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   var KEY = "seaDisplay.cfg.v1";
   var DEF = {
-    twilight: "-6", duskOff: 0, dawnOff: 0, hold: "next",
+    v: 2, twilight: "-6", duskOff: 0, dawnOff: 0, hold: "5",
+    day: { swim: 10, kayak: 10, lights: 3 }, night: { swim: 2, kayak: 2, lights: 15 },
     early: { 0:{on:false,t:"07:00"},1:{on:false,t:"07:00"},2:{on:false,t:"07:00"},3:{on:false,t:"07:00"},4:{on:false,t:"07:00"},5:{on:false,t:"07:00"},6:{on:true,t:"07:00"} },
-    urlTide: "./index.html",
+    urlSwim: "./v2.html?mode=swim",
+    urlKayak: "./v2.html?mode=kayak",
     urlLights: "../scotland-lighthouses/"
   };
   var mem = null;
@@ -89,7 +103,12 @@
     try { var s = localStorage.getItem(KEY); if (s) return merge(JSON.parse(s)); } catch(e){ if (mem) return merge(mem); }
     return merge({});
   }
-  function merge(c){ var o = JSON.parse(JSON.stringify(DEF)); for (var k in c) o[k] = c[k]; return o; }
+  function merge(c){
+    var o = JSON.parse(JSON.stringify(DEF)), old = !c.v;
+    for (var k in c) if (k !== "urlTide") o[k] = c[k];
+    if (old) { o.v = 2; o.hold = DEF.hold; } // settings from the two-page version: new 5-minute hold
+    return o;
+  }
   function save(c){ try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(e){ mem = c; } }
   var cfg = load();
 
@@ -128,11 +147,21 @@
     if (early && (!morningEnd || early < morningEnd)) morningEnd = early;
     return { dawn: dawn, dusk: dusk, early: early, morningEnd: morningEnd };
   }
-  function scheduled(now){
+  function phase(now){
     var i = dayInfo(dayAt(now));
-    if (!i.morningEnd || !i.dusk) return "tide"; // midsummer: never properly dark
-    return (now < i.morningEnd || now >= i.dusk) ? "lights" : "tide";
+    if (!i.morningEnd || !i.dusk) return "day"; // midsummer: never properly dark
+    return (now < i.morningEnd || now >= i.dusk) ? "night" : "day";
   }
+  var ORDER = ["swim", "kayak", "lights"];
+  function scheduled(now){
+    var w = cfg[phase(now)] || DEF[phase(now)], list = [], tot = 0;
+    ORDER.forEach(function(v){ var m = Math.max(0, Math.round(+w[v] || 0)); if (m > 0) { list.push([v, m]); tot += m; } });
+    if (!tot) return phase(now) === "night" ? "lights" : "swim";
+    var pos = Math.floor(now.getTime() / 60000) % tot;
+    for (var j = 0; j < list.length; j++) { if (pos < list[j][1]) return list[j][0]; pos -= list[j][1]; }
+    return list[0][0];
+  }
+  function viewName(v){ return v === "lights" ? "lighthouses" : v === "kayak" ? "kayak" : "swim"; }
   function nextChange(now){
     var cands = [], i0 = dayInfo(dayAt(now)), i1 = dayInfo(dayAt(now,1));
     [i0.morningEnd, i0.dusk, i1.morningEnd, i1.dusk].forEach(function(t){ if (t && t > now) cands.push(t); });
@@ -146,7 +175,9 @@
   function show(view){
     if (view === current) return;
     current = view;
-    var url = view === "lights" ? cfg.urlLights : cfg.urlTide;
+    var url = view === "lights" ? cfg.urlLights : view === "kayak" ? cfg.urlKayak : cfg.urlSwim;
+    var bs = document.querySelectorAll("#ctrl button[data-v]");
+    for (var b = 0; b < bs.length; b++) bs[b].className = bs[b].getAttribute("data-v") === view ? "on" : "";
     veil.style.opacity = 1;
     setTimeout(function(){ frame.src = url; }, 800);
     frame.onload = function(){ setTimeout(function(){ veil.style.opacity = 0; }, 300); };
@@ -156,12 +187,14 @@
     if (override && now >= override.until) override = null;
     show(override ? override.view : scheduled(now));
   }
-  document.getElementById("swap").onclick = function(){
-    var now = new Date(), v = current === "lights" ? "tide" : "lights";
+  function pick(v){
+    var now = new Date();
     var until = cfg.hold === "next" ? nextChange(now) : new Date(now.getTime() + (+cfg.hold)*60000);
     override = { view: v, until: until };
     show(v);
-  };
+  }
+  var vb = document.querySelectorAll("#ctrl button[data-v]");
+  for (var q = 0; q < vb.length; q++) vb[q].onclick = function(){ pick(this.getAttribute("data-v")); };
   var ctrl = document.getElementById("ctrl");
   document.addEventListener("touchstart", function(){ ctrl.classList.add("show"); clearTimeout(ctrl._t); ctrl._t = setTimeout(function(){ ctrl.classList.remove("show"); }, 4000); }, {passive:true});
 
@@ -170,7 +203,8 @@
   function el(id){ return document.getElementById(id); }
   function fillPanel(){
     el("twilight").value = cfg.twilight; el("duskOff").value = cfg.duskOff; el("dawnOff").value = cfg.dawnOff;
-    el("hold").value = String(cfg.hold); el("urlTide").value = cfg.urlTide; el("urlLights").value = cfg.urlLights;
+    ORDER.forEach(function(v){ el("d_"+v).value = cfg.day[v]; el("n_"+v).value = cfg.night[v]; });
+    el("hold").value = String(cfg.hold); el("urlSwim").value = cfg.urlSwim; el("urlKayak").value = cfg.urlKayak; el("urlLights").value = cfg.urlLights;
     var rows = "";
     [1,2,3,4,5,6,0].forEach(function(d){
       var e = cfg.early[d];
@@ -182,7 +216,9 @@
   function readPanel(){
     var c = merge(cfg);
     c.twilight = el("twilight").value; c.duskOff = +el("duskOff").value || 0; c.dawnOff = +el("dawnOff").value || 0;
-    c.hold = el("hold").value; c.urlTide = el("urlTide").value.trim() || DEF.urlTide; c.urlLights = el("urlLights").value.trim() || DEF.urlLights;
+    c.hold = el("hold").value; c.urlSwim = el("urlSwim").value.trim() || DEF.urlSwim; c.urlKayak = el("urlKayak").value.trim() || DEF.urlKayak;
+    c.day = {}; c.night = {};
+    ORDER.forEach(function(v){ c.day[v] = Math.max(0, +el("d_"+v).value || 0); c.night[v] = Math.max(0, +el("n_"+v).value || 0); }); c.urlLights = el("urlLights").value.trim() || DEF.urlLights;
     c.early = {};
     for (var d=0; d<7; d++){
       c.early[d] = { on: document.querySelector('[data-d="'+d+'"]').checked, t: document.querySelector('[data-t="'+d+'"]').value || "07:00" };
@@ -193,16 +229,16 @@
     var keep = cfg; cfg = readPanel();
     var now = new Date(), i = dayInfo(dayAt(now)), t = dayInfo(dayAt(now,1));
     el("today").innerHTML =
-      "<b>Today</b>: lighthouses until " + fmt(i.morningEnd) + (i.early && i.early <= (i.dawn||i.early) ? " (early tide morning)" : "") +
-      ", tide clock until " + fmt(i.dusk) + ", then lighthouses.<br>" +
-      "<b>Tomorrow</b>: tide clock from " + fmt(t.morningEnd) + (t.early && t.early <= (t.dawn||t.early) ? " (early tide morning)" : "") + ", lighthouses from " + fmt(t.dusk) + ".<br>" +
-      "Showing now: " + (scheduled(now) === "lights" ? "lighthouses" : "tide clock") + ".";
+      "<b>Today</b>: night rotation until " + fmt(i.morningEnd) + (i.early && i.early <= (i.dawn||i.early) ? " (early tide morning)" : "") +
+      ", daytime rotation until " + fmt(i.dusk) + ", then night rotation.<br>" +
+      "<b>Tomorrow</b>: daytime rotation from " + fmt(t.morningEnd) + (t.early && t.early <= (t.dawn||t.early) ? " (early tide morning)" : "") + ", night rotation from " + fmt(t.dusk) + ".<br>" +
+      "Showing now by schedule: " + viewName(scheduled(now)) + ".";
     cfg = keep;
   }
   panel.addEventListener("change", updToday); panel.addEventListener("input", updToday);
   el("gear").onclick = function(){ fillPanel(); panel.style.display = "block"; };
   el("cancel").onclick = function(){ panel.style.display = "none"; };
-  el("save").onclick = function(){ var urlChanged; var c = readPanel(); urlChanged = c.urlTide !== cfg.urlTide || c.urlLights !== cfg.urlLights; cfg = c; save(cfg); panel.style.display = "none"; override = null; if (urlChanged) current = null; tick(); };
+  el("save").onclick = function(){ var urlChanged; var c = readPanel(); urlChanged = c.urlSwim !== cfg.urlSwim || c.urlKayak !== cfg.urlKayak || c.urlLights !== cfg.urlLights; cfg = c; save(cfg); panel.style.display = "none"; override = null; if (urlChanged) current = null; tick(); };
   el("reset").onclick = function(){ cfg = merge({}); fillPanel(); };
   if (location.hash === "#settings") { fillPanel(); panel.style.display = "block"; }
 

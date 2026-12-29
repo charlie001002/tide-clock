@@ -2913,13 +2913,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         }
         function save(c) {
           if (c.grade === "custom") c.customLim = clone(c.lim);
-          var o = { mode: c.mode, customLim: c.customLim || null, spot: c.spot, view: c.view, kview: c.kview, grade: c.grade, lim: c.lim, tripStart: c.tripStart, tripHours: c.tripHours, crossMin: c.crossMin,
+          var o = { mode: URL_MODE ? SAVED_MODE : c.mode, customLim: c.customLim || null, spot: c.spot, view: c.view, kview: c.kview, grade: c.grade, lim: c.lim, tripStart: c.tripStart, tripHours: c.tripHours, crossMin: c.crossMin,
             slackOffMin: c.slackOffMin, mudM: c.mudM, refreshMin: c.refreshMin, sites: {} };
           SITE_IDS.forEach(function (id) { o.sites[id] = { spr: c.sites[id].spr }; });
           mem = o;
           try { window.localStorage.setItem(K_KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
         }
         var K = load();
+        // ?mode=swim or ?mode=kayak (used by the Sea Display carousel) picks the mode for this load only; the saved mode is kept.
+        var URL_MODE = (/[?&]mode=(swim|kayak)\b/.exec(location.search) || [])[1] || null, SAVED_MODE = K.mode;
+        if (URL_MODE) K.mode = URL_MODE;
         function gradeName() { return K.grade === "custom" ? "Custom limits" : GRADES[K.grade].name; }
 
         /* ---- tide turns from the clock's own engine (current location's secondary-port heights) ---- */
