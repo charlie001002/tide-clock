@@ -2967,6 +2967,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
         /* Forecast points besides Gullane and North Berwick (one Open-Meteo request covers them all). Add a row to add one;
            mlat/mlon is the nearest sea cell for waves (the marine grid is coarse, about 9 km). */
         var WXP = [
+          { id: "tant", lat: 56.052, lon: -2.64, mlat: 56.07, mlon: -2.63 },
           { id: "dunbar", lat: 56.003, lon: -2.52, mlat: 56.02, mlon: -2.5 },
           { id: "seton", lat: 55.97, lon: -2.93, mlat: 55.99, mlon: -2.95 },
           { id: "porty", lat: 55.953, lon: -3.09, mlat: 55.975, mlon: -3.1 },
@@ -3469,8 +3470,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             { id: "yellowcraig", n: "Yellowcraig", lat: 56.0628, lon: -2.781, wx: "nb", landFrom: 180, site: "nbi" },
             { id: "nbwest", n: "West Bay", lat: 56.0592, lon: -2.721, wx: "nb", landFrom: 180, site: "nbi", la: "l" },
             { id: "milsey", n: "Milsey Bay", lat: 56.0588, lon: -2.705, wx: "nb", landFrom: 190, site: "nbi", la: "r", note: "Milsey Bay is more exposed to easterlies than West Bay." },
-            { id: "seacliff", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "nb", landFrom: 200, site: "tant", note: "Forecast taken from the North Berwick point." },
-            { id: "belhaven", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "nb", landFrom: 200, site: "dunbar", note: "Belhaven Bay is very shallow: a long carry over sand near low water. Forecast taken from the North Berwick point." },
+            { id: "seacliff", n: "Seacliff", lat: 56.0522, lon: -2.636, wx: "tant", landFrom: 200, site: "tant" },
+            { id: "belhaven", n: "Belhaven Bay", lat: 56.008, lon: -2.548, wx: "dunbar", landFrom: 200, site: "dunbar", note: "Belhaven Bay is very shallow: a long carry over sand near low water." },
             { id: "dunbarh", n: "Dunbar harbour", lat: 56.0035, lon: -2.515, wx: "dunbar", landFrom: 190, site: "dunbar", la: "r", note: "Harbour launch; mind fishing boats and the swell at the entrance in onshore wind." },
             { id: "longniddry", n: "Longniddry Bents", lat: 55.9805, lon: -2.905, wx: "seton", landFrom: 160, site: "seton" },
             { id: "portseton", n: "Port Seton", lat: 55.9705, lon: -2.957, wx: "seton", landFrom: 180, site: "seton", la: "l" },
