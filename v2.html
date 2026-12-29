@@ -2854,23 +2854,23 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           tripStart: "", tripHours: 3, crossMin: 30, slackOffMin: 30, mudM: 2.0, refreshMin: 30,
           sites: {
             // lat/lon: where the map draws the arrow. Add a row to add a stream point.
-            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.7, lat: 56.048, lon: -2.858, port: "fidra" },
-            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.5, lat: 56.088, lon: -2.786, port: "fidra" },
-            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.3, lat: 56.0855, lon: -2.7525, port: "fidra" },
-            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 1.0, lat: 56.0655, lon: -2.735, port: "fidra" },
-            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.8, lat: 56.088, lon: -2.7185, port: "fidra" },
-            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 2.0, lat: 56.091, lon: -2.6408, port: "fidra" },
-            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 1.2, lat: 56.064, lon: -2.625, port: "fidra" },
-            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.8, lat: 56.018, lon: -2.53, port: "dunbar" },
-            seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95, port: "cockenzie" },
-            leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.7, lat: 55.995, lon: -3.15, port: "granton" },
-            inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.5, lat: 56.03, lon: -3.095, port: "granton" },
-            inchcolm: { name: "Inchcolm / Mortimer's Deep", inD: 265, outD: 85, spr: 1.2, lat: 56.022, lon: -3.30, port: "burntisland" },
-            bridges: { name: "Forth Bridges", inD: 250, outD: 70, spr: 2.0, lat: 56.0, lon: -3.375, port: "rosyth" },
-            kinghorn: { name: "Off Kinghorn", inD: 245, outD: 65, spr: 1.0, lat: 56.06, lon: -3.15, port: "kirkcaldy" },
-            largo: { name: "Off Elie / Largo Bay", inD: 260, outD: 80, spr: 1.0, lat: 56.165, lon: -2.86, port: "methil" },
-            may: { name: "Isle of May", island: true, inD: 250, outD: 70, spr: 1.5, lat: 56.17, lon: -2.555, port: "anstruther" },
-            fifeness: { name: "Fife Ness", inD: 200, outD: 20, spr: 2.0, lat: 56.27, lon: -2.585, port: "anstruther" }
+            gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.7, lat: 56.048, lon: -2.858, port: "fidra", dia: "11A" },
+            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.5, lat: 56.088, lon: -2.786, port: "fidra", dia: "11A" },
+            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.3, lat: 56.0855, lon: -2.7525, port: "fidra", dia: "11A" },
+            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 1.0, lat: 56.0655, lon: -2.735, port: "fidra", dia: "11A" },
+            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.8, lat: 56.088, lon: -2.7185, port: "fidra", dia: "11A" },
+            bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 2.0, lat: 56.091, lon: -2.6408, port: "fidra", dia: "3J" },
+            tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 1.2, lat: 56.064, lon: -2.625, port: "fidra", dia: "3J" },
+            dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.8, lat: 56.018, lon: -2.53, port: "dunbar", dia: "3J" },
+            seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95, port: "cockenzie", dia: "12A" },
+            leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.8, lat: 55.995, lon: -3.15, port: "granton", dia: "12C", onDia: true },
+            inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.2, lat: 56.03, lon: -3.095, port: "granton", dia: "12D", onDia: true },
+            inchcolm: { name: "Inchcolm / Mortimer's Deep", inD: 265, outD: 85, spr: 1.3, lat: 56.022, lon: -3.30, port: "burntisland", dia: "13A", onDia: true },
+            bridges: { name: "Forth Bridges", inD: 250, outD: 70, spr: 2.3, lat: 56.0, lon: -3.375, port: "rosyth", dia: "15C", onDia: true },
+            kinghorn: { name: "Off Kinghorn", inD: 245, outD: 65, spr: 0.7, lat: 56.06, lon: -3.15, port: "kirkcaldy", dia: "12B", onDia: true },
+            largo: { name: "Off Elie / Largo Bay", inD: 260, outD: 80, spr: 1.0, lat: 56.165, lon: -2.86, port: "methil", dia: "10B" },
+            may: { name: "Isle of May", island: true, inD: 250, outD: 70, spr: 1.5, lat: 56.17, lon: -2.555, port: "anstruther", dia: "3H" },
+            fifeness: { name: "Fife Ness", inD: 200, outD: 20, spr: 2.0, lat: 56.27, lon: -2.585, port: "anstruther", dia: "3E" }
           },
           // wind direction (from) that blows straight offshore at each launch
           landFrom: { gullane: 150, nb: 180 }
@@ -2980,24 +2980,76 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           for (var i = 0; i < T.t.length && out.length < 2; i++) if (T.t[i] > now) out.push({ t: T.t[i], h: T.h[i], hw: T.hw[i] });
           return out;
         }
-        function stream(site, t, now) {
-          var T = portTurns(site.port || "fidra", now), off = K.slackOffMin * MIN;
-          for (var i = 0; i < T.t.length - 1; i++) {
-            var s0 = T.t[i] + off, s1 = T.t[i + 1] + off;
-            if (t >= s0 && t < s1) {
-              var range = Math.abs(T.h[i + 1] - T.h[i]);
-              var ratio = Math.max(0.3, Math.min(1.35, range / SPRING_RANGE));
-              var peak = site.spr * ratio, fr = (t - s0) / (s1 - s0);
-              var ingoing = !T.hw[i]; // after LW: in-going (flood)
-              return { to: ingoing ? site.inD : site.outD, rate: peak * Math.sin(Math.PI * fr), peak: peak, phase: ingoing ? "in-going" : "out-going",
-                prev: s0, next: s1, ratio: ratio };
-            }
+        /* Admiralty tidal diamonds from chart 5615 (updated Nov 2026). h = 13 rows, 6 h before to 6 h after HW at the
+           reference port (Leith; Rosyth for 5615_13/15): [direction the stream runs to, spring rate kn, neap rate kn].
+           null direction = slack. 5615_15 includes river current. */
+        var DIAMONDS = [
+          { id: "3E", n: "5615_3 E", lat: 56.3083, lon: -2.5348, ref: "granton", h: [[347,0.5,0.3],[325,0.2,0.1],[188,0.3,0.1],[173,0.6,0.2],[167,0.8,0.4],[157,0.9,0.5],[148,0.8,0.5],[134,0.6,0.4],[62,0.3,0.2],[16,0.7,0.3],[3,1.2,0.5],[359,1.1,0.5],[353,0.7,0.4]] },
+          { id: "3H", n: "5615_3 H", lat: 56.1867, lon: -2.6682, ref: "granton", h: [[61,0.2,0.1],[241,0.2,0.1],[232,0.7,0.4],[236,0.9,0.4],[250,0.8,0.4],[255,0.5,0.3],[231,0.3,0.2],[66,0.1,0.1],[50,0.5,0.3],[55,0.8,0.4],[58,0.8,0.4],[67,0.6,0.3],[66,0.4,0.2]] },
+          { id: "3J", n: "5615_3 J", lat: 56.1033, lon: -2.5632, ref: "granton", h: [[283,0.3,0.2],[279,0.6,0.3],[275,0.7,0.4],[274,0.6,0.3],[267,0.4,0.2],[270,0.2,0.1],[130,0.2,0.1],[109,0.5,0.2],[98,0.7,0.3],[94,0.7,0.3],[87,0.5,0.3],[74,0.3,0.2],[326,0.1,0]] },
+          { id: "10B", n: "5615_10 B", lat: 56.1600, lon: -2.6483, ref: "granton", h: [[85,0.3,0.2],[263,0.2,0.1],[262,0.7,0.4],[260,0.9,0.5],[259,0.9,0.5],[259,0.8,0.4],[265,0.4,0.2],[1,0.1,0.1],[73,0.5,0.3],[79,0.9,0.5],[83,1.0,0.5],[85,0.9,0.5],[85,0.5,0.3]] },
+          { id: "11A", n: "5615_11 A", lat: 56.0683, lon: -2.8867, ref: "granton", h: [[54,0.8,0.4],[54,0.3,0.2],[236,0.3,0.2],[236,0.7,0.4],[236,1.0,0.5],[237,1.0,0.5],[236,0.9,0.5],[234,0.5,0.3],[null,0,0],[59,0.5,0.3],[56,1.0,0.5],[55,1.1,0.6],[54,1.0,0.5]] },
+          { id: "11B", n: "5615_11 B", lat: 56.0900, lon: -2.8867, ref: "granton", h: [[61,0.3,0.2],[252,0.2,0.1],[249,0.6,0.3],[249,0.8,0.4],[248,0.8,0.4],[244,0.7,0.4],[238,0.4,0.2],[188,0.1,0.1],[73,0.4,0.2],[67,0.8,0.4],[65,1.0,0.5],[64,0.9,0.4],[63,0.5,0.3]] },
+          { id: "12A", n: "5615_12 A", lat: 56.0750, lon: -3.0400, ref: "granton", h: [[156,0.1,0.1],[209,0.4,0.2],[237,0.8,0.4],[239,0.7,0.3],[255,0.5,0.3],[267,0.4,0.2],[297,0.2,0.1],[46,0.4,0.2],[51,0.7,0.4],[54,0.9,0.4],[73,0.7,0.3],[98,0.3,0.2],[122,0.1,0.1]] },
+          { id: "12B", n: "5615_12 B", lat: 56.1050, lon: -3.1133, ref: "granton", h: [[null,0,0],[237,0.3,0.1],[236,0.6,0.3],[236,0.7,0.4],[241,0.5,0.3],[243,0.4,0.2],[250,0.2,0.1],[55,0.3,0.2],[61,0.5,0.3],[61,0.6,0.3],[56,0.6,0.3],[57,0.5,0.2],[80,0.1,0.1]] },
+          { id: "12C", n: "5615_12 C", lat: 56.0100, lon: -3.1217, ref: "granton", h: [[290,0.1,0],[272,0.4,0.2],[260,1.0,0.5],[264,0.7,0.3],[263,0.4,0.2],[250,0.2,0.1],[225,0.1,0],[77,0.6,0.3],[80,0.8,0.4],[85,0.8,0.4],[92,0.5,0.2],[95,0.2,0.1],[null,0,0]] },
+          { id: "12D", n: "5615_12 D", lat: 56.0400, lon: -3.1700, ref: "granton", h: [[135,0.3,0.2],[209,0.3,0.1],[255,1.0,0.5],[258,1.1,0.6],[264,0.8,0.4],[263,0.7,0.3],[268,0.4,0.2],[39,0.2,0.1],[55,0.8,0.4],[66,1.2,0.6],[78,1.1,0.5],[92,0.7,0.4],[126,0.4,0.2]] },
+          { id: "12E", n: "5615_12 E", lat: 56.0317, lon: -3.2750, ref: "granton", h: [[60,0.2,0.1],[234,0.4,0.2],[241,1.5,0.8],[246,1.5,0.8],[247,0.9,0.5],[246,0.6,0.3],[243,0.4,0.2],[124,0.1,0.1],[70,1.0,0.5],[59,1.6,0.8],[52,1.3,0.7],[52,0.7,0.3],[56,0.3,0.2]] },
+          { id: "13A", n: "5615_13 A", lat: 56.0183, lon: -3.2865, ref: "rosyth", h: [[77,0.9,0.5],[248,0.1,0.1],[260,0.9,0.4],[259,1.2,0.6],[254,1.0,0.5],[264,0.6,0.3],[255,0.4,0.2],[280,0.1,0.1],[75,0.5,0.2],[82,1.0,0.5],[76,1.3,0.6],[80,0.9,0.5],[77,0.5,0.3]] },
+          { id: "15A", n: "5615_15 A", lat: 56.0117, lon: -3.4563, ref: "rosyth", h: [[90,0.3,0.2],[325,0.4,0.2],[301,2.0,1.0],[288,2.6,1.3],[280,1.7,0.9],[285,0.5,0.3],[189,0.4,0.2],[128,1.3,0.7],[113,1.8,0.9],[113,2.2,1.1],[115,1.9,1.0],[110,1.0,0.5],[104,0.4,0.2]] },
+          { id: "15C", n: "5615_15 C", lat: 56.0017, lon: -3.4080, ref: "rosyth", h: [[120,0.2,0.2],[271,0.6,0.2],[281,1.4,0.6],[294,1.2,0.5],[293,0.8,0.3],[275,0.5,0.2],[260,0.2,0],[106,1.2,0.8],[102,2.3,1.3],[101,2.2,1.3],[93,1.6,1.0],[95,0.8,0.5],[111,0.4,0.3]] },
+          { id: "15D", n: "5615_15 D", lat: 55.9983, lon: -3.4030, ref: "rosyth", h: [[126,0.2,0.1],[228,0.4,0.2],[265,1.2,0.6],[283,1.4,0.7],[286,0.7,0.4],[264,0.4,0.2],[256,0.3,0.2],[100,0.8,0.4],[105,1.6,0.9],[106,1.5,0.8],[111,0.8,0.4],[113,0.5,0.3],[120,0.2,0.1]] }
+        ];
+        var DIA = {};
+        DIAMONDS.forEach(function (d) {
+          DIA[d.id] = d;
+          var best = -1; // in-going axis: direction of the strongest spring stream in the 6 h before HW
+          for (var i = 0; i <= 6; i++) if (d.h[i][0] !== null && d.h[i][1] > best) { best = d.h[i][1]; d.axis = d.h[i][0]; }
+          d.max = 0; d.h.forEach(function (r) { if (r[1] > d.max) d.max = r[1]; });
+        });
+        // stream vector at a diamond: hourly table interpolated in time, springs/neaps by the day's range (Leith 4.8 m springs, 2.4 m neaps)
+        function diaAt(d, t, now) {
+          var T = portTurns(d.ref, now), k = -1, best = 1e15;
+          for (var i = 0; i < T.t.length; i++) if (T.hw[i] && Math.abs(t - T.t[i]) < best) { best = Math.abs(t - T.t[i]); k = i; }
+          if (k < 0) return null;
+          var lwH = k > 0 ? T.h[k - 1] : T.h[k + 1], range = T.h[k] - (fin(lwH) ? lwH : 1.4);
+          var f = Math.max(-0.3, Math.min(1.4, (range - 2.4) / 2.4));
+          var x = Math.max(-6, Math.min(6, (t - T.t[k]) / HOUR)) + 6, i0 = Math.min(11, Math.floor(x)), fr = x - i0;
+          function vec(r) {
+            if (r[0] === null) return [0, 0];
+            var sp = r[2] + f * (r[1] - r[2]); if (sp < 0) sp = 0;
+            return [sp * Math.sin(r[0] * D2R), sp * Math.cos(r[0] * D2R)];
           }
-          return null;
+          var a = vec(d.h[i0]), b = vec(d.h[i0 + 1]), u = a[0] + (b[0] - a[0]) * fr, v = a[1] + (b[1] - a[1]) * fr;
+          var rate = Math.sqrt(u * u + v * v), to = (Math.atan2(u, v) / D2R + 360) % 360;
+          return { rate: rate, to: to, along: rate * Math.cos((to - d.axis) * D2R), hwOff: (t - T.t[k]) / HOUR, f: f };
         }
-        function slacks(now, from, to, pid) {
-          var T = portTurns(pid || "fidra", now), out = [];
-          for (var i = 0; i < T.t.length; i++) { var s = T.t[i] + K.slackOffMin * MIN; if (s >= from && s <= to) out.push({ t: s, afterHW: T.hw[i] }); }
+        function nextFlip(d, t, now, sgn) {
+          for (var x = t + 5 * MIN; x < t + 9 * HOUR; x += 5 * MIN) { var r = diaAt(d, x, now); if (r && (r.along > 0 ? 1 : -1) !== sgn) return x; }
+          return t + 9 * HOUR;
+        }
+        /* An estimated stream point (island, headland, inshore) follows the timing of its Admiralty diamond and scales its
+           in-going / out-going strength to the point's own spring rate. */
+        function stream(site, t, now) {
+          var d = DIA[site.dia]; if (!d) return null;
+          var r = diaAt(d, t, now); if (!r) return null;
+          var sgn = r.along > 0 ? 1 : -1, scale = site.spr / d.max;
+          return { to: sgn > 0 ? site.inD : site.outD, rate: Math.abs(r.along) * scale, phase: sgn > 0 ? "in-going" : "out-going",
+            next: nextFlip(d, t, now, sgn), dia: d };
+        }
+        function slacks(site, now, from, to) {
+          var d = DIA[site.dia], out = []; if (!d) return out;
+          var p = diaAt(d, from, now), ps = p && p.along > 0 ? 1 : -1;
+          for (var x = from + 10 * MIN; x <= to; x += 10 * MIN) {
+            var r = diaAt(d, x, now); if (!r) continue;
+            var sg = r.along > 0 ? 1 : -1;
+            if (sg !== ps) {
+              var lo = x - 10 * MIN, hi = x;
+              for (var j = 0; j < 6; j++) { var m = (lo + hi) / 2, rm = diaAt(d, m, now); if ((rm.along > 0 ? 1 : -1) === ps) lo = m; else hi = m; }
+              out.push({ t: hi, afterHW: ps > 0 }); // in-going turns to out-going after HW
+            }
+            ps = sg;
+          }
           return out;
         }
 
@@ -3258,7 +3310,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           var rows = [], lim = Math.min(K.lim.stream, 0.5);
           ["fidra", "lamb", "craig", "bass", "inchkeith", "may"].forEach(function (id) {
             var site = K.sites[id], n = 0;
-            slacks(now, now, now + 36 * HOUR, site.port).forEach(function (s) {
+            slacks(site, now, now, now + 36 * HOUR).forEach(function (s) {
               if (n >= 3) return;
               var t0 = s.t, t1 = s.t;
               while (t0 > s.t - 3 * HOUR) { var r = stream(site, t0 - 5 * MIN, now); if (!r || r.rate > lim) break; t0 -= 5 * MIN; }
@@ -3350,15 +3402,14 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           E.checks.forEach(function (c) { h += "<li>" + chip(c.level) + "<b>" + esc(c.label) + ":</b> " + esc(c.val) + (c.why ? "<small> · " + esc(c.why) + "</small>" : "") + "</li>"; });
           h += "</ul></section>";
           // streams table
-          h += "<section><h3>Tidal streams <small>approximate · no live feed</small></h3>" +
+          h += "<section><h3>Tidal streams <small>Admiralty diamonds · estimates close in</small></h3>" +
             '<div class="x-tblwrap"><table class="x-tbl"><thead><tr><th>Place</th><th>Now</th><th>Next slack</th><th>Spring max</th></tr></thead><tbody>';
           SITE_IDS.forEach(function (id) {
             var s = K.sites[id], r = stream(s, now, now);
             h += "<tr><th>" + esc(s.name) + '</th><td class="n">' + (r ? esc(cp(r.to) + "-going " + kn1(r.rate)) + "<small>" + esc(r.phase) + "</small>" : "–") +
               '</td><td class="n">' + (r ? esc(hm(r.next)) : "–") + '</td><td class="n">' + esc(kn1(s.spr)) + "</td></tr>";
           });
-          h += "</tbody></table></div><p>Built from the Leith tide times: the in-going (westward) stream runs from about " + K.slackOffMin +
-            " min after low water to " + K.slackOffMin + " min after high water, the out-going (eastward) stream the other half. Rates scale with today\u2019s range. Spring rates are Hark\u2019s estimates for the outer Forth (rarely over 1 kn, stronger round islands and headlands), not Admiralty diamond values; check the chart or a tidal stream atlas before a crossing.</p></section>";
+          h += "</tbody></table></div><p>Timing comes from the nearest Admiralty tidal diamond on chart 5615 (hourly rates, springs and neaps, referred to HW Leith or Rosyth). Points on or beside a diamond (Off Leith, Inchkeith, Mortimer\u2019s Deep, Forth Bridges, Off Kinghorn) use its rates; the island, headland and inshore points keep Hark\u2019s estimated spring rate, since there are no diamonds close in. Expect faster water and eddies right round rocks and headlands.</p></section>";
           // planner
           var P = planner(now);
           h += "<section><h3>Island crossings <small>daylight only, next 36 h · stream under " + kn1(Math.min(K.lim.stream, 0.5)) + "</small></h3>";
@@ -3426,8 +3477,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             fld("ksHours", "Trip length (hours)", c.tripHours, "") +
             fld("ksCross", "Island crossing time each way (min)", c.crossMin, "") +
             fld("ksMud", "Aberlady mud below (m above chart datum)", c.mudM, "") +
-            "</div></section><section><h3>Tidal streams <small>Hark\u2019s estimates, not Admiralty values</small></h3><div class=\"x-kgrid\">" +
-            fld("ksOff", "Slack after HW / LW (min)", c.slackOffMin, "");
+            "</div></section><section><h3>Tidal streams <small>spring rates of the estimated points; timing comes from Admiralty diamonds</small></h3><div class=\"x-kgrid\">" +
+            "";
           SITE_IDS.forEach(function (id) { h += fld("ksS-" + id, c.sites[id].name + " spring rate (kn)", c.sites[id].spr, ""); });
           h += "</div></section>";
           $("ksBody").innerHTML = h;
@@ -3456,7 +3507,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           v = num("ksHours", 0.25, 24); if (v === null) bad++; else d.tripHours = v;
           v = num("ksCross", 1, 240); if (v === null) bad++; else d.crossMin = v;
           v = num("ksMud", -2, 7); if (v === null) bad++; else d.mudM = v;
-          v = num("ksOff", -120, 180); if (v === null) bad++; else d.slackOffMin = v;
+
           SITE_IDS.forEach(function (id) { var x = num("ksS-" + id, 0, 8); if (x === null) bad++; else d.sites[id].spr = x; });
           var st = $("ksStart");
           if (st) {
@@ -3591,7 +3642,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           });
           // tidal streams
           SITE_IDS.forEach(function (id) {
-            var s = K.sites[id]; if (!fin(s.lat)) return;
+            var s = K.sites[id]; if (!fin(s.lat) || s.onDia) return; // its diamond is drawn instead
             var r = stream(s, T, now); if (!r) return;
             var p = P(s.lon, s.lat);
             var col = r.rate > K.lim.stream * 1.5 ? "#ff7a6b" : r.rate > K.lim.stream ? "#f5a524" : "#6cc9f5";
@@ -3603,6 +3654,18 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
               var dx = Math.sin(r.to * D2R), dy = -Math.cos(r.to * D2R);
               if (!small) txt(c, (Math.round(r.rate * 10) / 10).toFixed(1), p[0] - dx * (14 + r.rate * 13) - dy * 10, p[1] - dy * (14 + r.rate * 13) + dx * 10, "600 11px " + FONT, col);
             }
+          });
+          // Admiralty diamonds (chart 5615)
+          DIAMONDS.forEach(function (d) {
+            var p = P(d.lon, d.lat); if (p[0] < -10 || p[0] > bw + 10 || p[1] < -10 || p[1] > H + 10) return;
+            var r = diaAt(d, T, now);
+            c.strokeStyle = "#e05ad0"; c.lineWidth = 1.5; c.beginPath();
+            c.moveTo(p[0], p[1] - 6); c.lineTo(p[0] + 5, p[1]); c.lineTo(p[0], p[1] + 6); c.lineTo(p[0] - 5, p[1]); c.closePath(); c.stroke();
+            if (!r || r.rate < 0.12) return;
+            var col = r.rate > K.lim.stream * 1.5 ? "#ff7a6b" : r.rate > K.lim.stream ? "#f5a524" : "#6cc9f5";
+            arrow(c, p[0], p[1], r.to, (small ? 9 : 16) + r.rate * (small ? 12 : 26), col, (small ? 1.5 : 2.5) + r.rate * 1.5);
+            var dx = Math.sin(r.to * D2R), dy = -Math.cos(r.to * D2R);
+            if (!small) txt(c, (Math.round(r.rate * 10) / 10).toFixed(1), p[0] - dx * (14 + r.rate * 13) - dy * 10, p[1] - dy * (14 + r.rate * 13) + dx * 10, "600 11px " + FONT, "#e05ad0");
           });
           // launches, with offshore drift fans
           var wxNow = {};
@@ -3659,7 +3722,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           if (MAP.note && Date.now() - MAP.noteAt < 4000) txt(c, MAP.note, bw / 2, H - 30, "600 13px " + FONT, "#e8edf2");
           // header: time and grade
           txt(c, (MAP.live ? "Now " : "") + hm(T) + " · " + gradeName(), 10, 16, "600 13px " + FONT, "#e8edf2", "left");
-          txt(c, "Streams approximate · © OpenStreetMap", 10, H - 10, "10px " + FONT, "#7d8a97", "left");
+          txt(c, "\u25C7 Admiralty diamonds · other streams estimated · © OpenStreetMap", 10, H - 10, "10px " + FONT, "#7d8a97", "left");
           var lab = $("kmLab"); if (lab) { var mm = Math.round((T - now) / MIN); lab.textContent = MAP.live ? "now" : "+" + Math.floor(mm / 60) + ":" + (mm % 60 < 10 ? "0" : "") + (mm % 60) + " · " + hm(T); }
           var vb = $("kmView"); if (vb) vb.textContent = (MAPD.views[K.view] || MAPD.views.local).name;
           var gb = $("kmGrade"); if (gb) gb.textContent = K.grade === "custom" ? "Custom" : GRADES[K.grade].name;
