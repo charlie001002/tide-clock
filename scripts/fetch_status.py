@@ -44,6 +44,14 @@ TRACKED = [
 EVENT_KEEP_H = 72  # recent overflow events kept per asset in "events" (start/end of each spill)
 CENTRE = (56.04, -2.80)  # between Gullane and North Berwick
 NEARBY_KM = 25
+# Kayak mode (v2) also needs every overflow around the Firth of Forth, bridges to Fife Ness and Dunbar
+FORTH_BOX = (55.90, -3.50, 56.32, -2.35)  # south, west, north, east
+
+
+def in_forth(lat, lon):
+    return FORTH_BOX[0] <= lat <= FORTH_BOX[2] and FORTH_BOX[1] <= lon <= FORTH_BOX[3]
+
+
 UA = "tide-clock-status/1.0 (+https://github.com)"
 
 
@@ -145,7 +153,7 @@ def fetch_overflows(old_events=None):
     for r in rows:
         name = (r.get("ASSET_NAME") or "").strip()
         lat, lon = num(r.get("DISCHARGE_OVERFLOW_LOCATION_LATITUDE")), num(r.get("DISCHARGE_OVERFLOW_LOCATION_LONGITUDE"))
-        near = lat is not None and lon is not None and km(CENTRE, (lat, lon)) <= NEARBY_KM
+        near = lat is not None and lon is not None and (km(CENTRE, (lat, lon)) <= NEARBY_KM or in_forth(lat, lon))
         if not (name in TRACKED or r.get("LOCAL_AUTHORITY_NAME") == "East Lothian" or near):
             continue
         desc = (r.get("OVERFLOW_STATUS_DESCRIPTION") or "").strip()
