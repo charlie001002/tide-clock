@@ -2865,8 +2865,8 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             seton: { name: "Off Port Seton", inD: 265, outD: 85, spr: 0.6, lat: 55.99, lon: -2.95, port: "cockenzie", dia: "12A" },
             leith: { name: "Off Leith", inD: 270, outD: 90, spr: 0.8, lat: 55.995, lon: -3.15, port: "granton", dia: "12C", onDia: true },
             inchkeith: { name: "Inchkeith", island: true, inD: 255, outD: 75, spr: 1.2, lat: 56.03, lon: -3.095, port: "granton", dia: "12D", onDia: true },
-            inchcolm: { name: "Inchcolm / Mortimer's Deep", inD: 265, outD: 85, spr: 1.3, lat: 56.022, lon: -3.30, port: "burntisland", dia: "13A", onDia: true },
-            bridges: { name: "Forth Bridges", inD: 250, outD: 70, spr: 2.3, lat: 56.0, lon: -3.375, port: "rosyth", dia: "15C", onDia: true },
+            inchcolm: { name: "Mortimer's Deep", inD: 265, outD: 85, spr: 2.5, lat: 56.038, lon: -3.30, port: "burntisland", dia: "13A" }, // rate: Pesda guide (no diamond in the channel)
+            bridges: { name: "Forth Bridges (Inchgarvie)", inD: 250, outD: 70, spr: 4.5, lat: 56.005, lon: -3.385, port: "rosyth", dia: "15C" }, // rate: Pesda guide
             kinghorn: { name: "Off Kinghorn", inD: 245, outD: 65, spr: 0.7, lat: 56.06, lon: -3.15, port: "kirkcaldy", dia: "12B", onDia: true },
             largo: { name: "Off Elie / Largo Bay", inD: 260, outD: 80, spr: 1.0, lat: 56.165, lon: -2.86, port: "methil", dia: "10B" },
             may: { name: "Isle of May", island: true, inD: 250, outD: 70, spr: 1.5, lat: 56.17, lon: -2.555, port: "anstruther", dia: "3H" },
@@ -2909,7 +2909,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             if (typeof s.tripStart === "string" && (s.tripStart === "" || /^\d{1,2}:\d{2}$/.test(s.tripStart))) c.tripStart = s.tripStart;
             // spring rates before the 29 Dec 2026 calibration (Pesda guide 0.75 kn near the Bass; club route cards 0.5 kn for Fidra
             // and the Bass): a saved value still equal to its old default takes the new default
-            var OLD_SPR = { gp: 0.7, fidra: 1.5, lamb: 1.3, nbi: 1.0, craig: 1.8, bass: 2.0, tant: 1.2, dunbar: 0.8 };
+            var OLD_SPR = { inchcolm: 1.3, bridges: 2.3, gp: 0.7, fidra: 1.5, lamb: 1.3, nbi: 1.0, craig: 1.8, bass: 2.0, tant: 1.2, dunbar: 0.8 };
             if (s.sites) SITE_IDS.forEach(function (id) { if (s.sites[id] && fin(s.sites[id].spr) && s.sites[id].spr !== OLD_SPR[id]) c.sites[id].spr = s.sites[id].spr; });
           }
           return c;
@@ -3464,8 +3464,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
             sw.reasons.forEach(function (r) { h += '<li class="x-dim">' + chip(sw.colour === "red" ? 2 : sw.colour === "green" ? 0 : sw.colour === "grey" ? -1 : 1) + esc(r) + "</li>"; });
             h += "</ul></section>";
           }
-          h += '<section><p class="x-dim2">Wind, gusts, visibility and daylight: Open-Meteo forecast. Waves, swell and sea temperature: Open-Meteo Marine. ' +
-            (D.wxAt ? "Updated " + hm(D.wxAt) + ". " : "") + "Inshore waters: Met Office via the hourly status update.</p></section>";
+          h += '<section><h3>Data sources</h3><ul class="x-reasons x-dim2">' +
+            "<li>Wind, gusts, visibility, haar and daylight: Open-Meteo forecast" + (D.wxAt ? " (updated " + hm(D.wxAt) + ")" : "") + ".</li>" +
+            "<li>Waves, swell, surf and sea temperature: Open-Meteo Marine (about 9 km grid, can\u2019t see sandbars or local effects).</li>" +
+            "<li>Inshore waters forecast and warnings: Met Office. Sewage overflows: Scottish Water. Both via the hourly status update.</li>" +
+            "<li>Tide times and heights: Leith harmonic predictions with Admiralty chart 5615 secondary-port differences.</li>" +
+            "<li>Tidal streams: Admiralty chart 5615 tidal diamonds (\u25C7 on the map) are used as given and timed from the tide. " +
+            "Where no diamond sits close: the Forth Bridges and Mortimer\u2019s Deep use spring rates from Doug Cooper, <i>North and East Coasts of Scotland Sea Kayaking</i> (Pesda Press); " +
+            "other inshore and island points are Hark\u2019s estimates checked against that guide and club route cards. Neither is a substitute for the chart or a tidal atlas.</li>" +
+            "<li>Limits: LSKC grade wind limits; all other limits are Hark\u2019s estimates, not club rules.</li>" +
+            "<li>Coastline \u00a9 OpenStreetMap contributors.</li></ul></section>";
           $("kvBody").innerHTML = h;
         }
         function openKv(loc, ret, spot) { kvSpot = spot || null; kvLoc = loc || TC.loc(); kvRet = ret || null; kv.hidden = false; renderKv(); $("kvScroll").scrollTop = 0; $("kvClose").focus(); }
@@ -3746,7 +3754,7 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           if (MAP.note && Date.now() - MAP.noteAt < 4000) txt(c, MAP.note, bw / 2, H - 30, "600 13px " + FONT, "#e8edf2");
           // header: time and grade
           txt(c, (MAP.live ? "Now " : "") + hm(T) + " · " + gradeName(), 10, 16, "600 13px " + FONT, "#e8edf2", "left");
-          txt(c, "\u25C7 Admiralty diamonds · other streams estimated · © OpenStreetMap", 10, H - 10, "10px " + FONT, "#7d8a97", "left");
+          txt(c, "\u25C7 Admiralty diamonds · other streams from guide or estimated · © OpenStreetMap", 10, H - 10, "10px " + FONT, "#7d8a97", "left");
           var lab = $("kmLab"); if (lab) { var mm = Math.round((T - now) / MIN); lab.textContent = MAP.live ? "now" : "+" + Math.floor(mm / 60) + ":" + (mm % 60 < 10 ? "0" : "") + (mm % 60) + " · " + hm(T); }
           var vb = $("kmView"); if (vb) vb.textContent = (MAPD.views[K.view] || MAPD.views.local).name;
           var gb = $("kmGrade"); if (gb) gb.textContent = K.grade === "custom" ? "Custom" : GRADES[K.grade].name;
