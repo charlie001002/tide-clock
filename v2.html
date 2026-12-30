@@ -2854,11 +2854,13 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           tripStart: "", tripHours: 3, crossMin: 30, slackOffMin: 30, mudM: 2.0, refreshMin: 30,
           sites: {
             // lat/lon: where the map draws the arrow. Add a row to add a stream point.
+            // Fidra, The Lamb, NB inshore and Craigleith take their timing from 11B (offshore, same latitude); 11A sits
+            // inshore at Gullane Point and turns about an hour later (30 Dec 2026).
             gp: { name: "Gullane Point", loc: "gullane", inD: 250, outD: 70, spr: 0.6, lat: 56.048, lon: -2.858, port: "fidra", dia: "11A" },
-            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.2, lat: 56.088, lon: -2.786, port: "fidra", dia: "11A" },
-            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.1, lat: 56.0855, lon: -2.7525, port: "fidra", dia: "11A" },
-            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 0.6, lat: 56.0655, lon: -2.735, port: "fidra", dia: "11A" },
-            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.2, lat: 56.088, lon: -2.7185, port: "fidra", dia: "11A" },
+            fidra: { name: "Fidra", island: true, inD: 265, outD: 85, spr: 1.2, lat: 56.088, lon: -2.786, port: "fidra", dia: "11B" },
+            lamb: { name: "The Lamb", island: true, inD: 270, outD: 90, spr: 1.1, lat: 56.0855, lon: -2.7525, port: "fidra", dia: "11B" },
+            nbi: { name: "North Berwick inshore", loc: "nb", inD: 275, outD: 95, spr: 0.6, lat: 56.0655, lon: -2.735, port: "fidra", dia: "11B" },
+            craig: { name: "Craigleith", island: true, inD: 280, outD: 100, spr: 1.2, lat: 56.088, lon: -2.7185, port: "fidra", dia: "11B" },
             bass: { name: "Bass Rock", island: true, inD: 290, outD: 110, spr: 1.0, lat: 56.091, lon: -2.6408, port: "fidra", dia: "3J" },
             tant: { name: "Tantallon / Seacliff", inD: 300, outD: 120, spr: 0.8, lat: 56.064, lon: -2.625, port: "fidra", dia: "3J" },
             dunbar: { name: "Dunbar", inD: 300, outD: 120, spr: 0.7, lat: 56.018, lon: -2.53, port: "dunbar", dia: "3J" },
