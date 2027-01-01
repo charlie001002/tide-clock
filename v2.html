@@ -3249,12 +3249,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
           // Met Office inshore waters and warnings (from status.json)
           var sd = TC.status(), iw = sd && sd.inshore;
           if (iw && iw.forecast && iw.forecast.wind) {
-            var txt = (iw.warning ? iw.warning + ". " : "") + iw.forecast.wind, gl = /gale|storm/i.test(iw.warning || "") || /gale|storm/i.test(iw.forecast.wind) ? 1 : /strong wind/i.test(iw.warning || "") ? 1 : 0;
+            /* Area-wide text, so scale it by grade: a gale or storm is amber for every grade; a strong-wind warning is amber
+               only for novice limits (sustained wind limit under 16 kn: Pathway, A, or Custom set that low). Hark's estimate. */
+            var gale = /gale|storm/i.test(iw.warning || "") || /gale|storm/i.test(iw.forecast.wind), strong = /strong wind/i.test(iw.warning || "");
+            var txt = (iw.warning ? iw.warning + ". " : "") + iw.forecast.wind, gl = gale ? 1 : strong && L.wind < 16 ? 1 : 0;
             out.inshore = iw;
-            add("inshore", "Inshore forecast", txt, gl, "Met Office area 2 (Rattray Head to Berwick)");
+            add("inshore", "Inshore forecast", txt, gl, "Met Office area 2 (Rattray Head to Berwick)" + (strong && !gale && gl === 0 ? ". Strong-wind warning noted, not counted at this grade" : ""),
+              gale ? "gale warning" : strong ? "strong winds" + (gl ? "" : " (noted)") : "no warning");
           }
           var ww = TC.warnings(now).filter(function (x) { return /wind|fog|thunder/i.test(String(x.type || "")); });
-          if (ww.length) add("warn", "Met Office warning", ww.map(function (x) { return TC.warnTxt(x, now); }).join("; "), 1, "");
+          if (ww.length) add("warn", "Met Office warning", ww.map(function (x) { return TC.warnTxt(x, now); }).join("; "), 1, "", ww.length > 1 ? ww.length + " warnings" : String(ww[0].type || "warning") + " warning");
           return out;
         }
         function word(level) { return level === 2 ? "Over limits" : level === 1 ? "Near limits" : level === 0 ? "Within limits" : "No data"; }
@@ -3390,6 +3394,16 @@ function tideAt(ms) { var r = tideLeith(ms - SEC.dtMin * 60000); return secondar
                 var c = null;
                 for (var i = 0; i < E2.checks.length; i++) if (E2.checks[i].key === k) c = E2.checks[i];
                 if (k === "wind") { for (var j = 0; j < E2.checks.length; j++) if (E2.checks[j].key === "gust" && c && E2.checks[j].level > c.level) c = { key: "wind", label: "Wind", val: c.val, level: E2.checks[j].level }; }
+                if (k === "day") {
+                  /* One tile for the factors that had no tile of their own: daylight, the inshore forecast, Met Office warnings */
+                  var parts = [], lvl = -1;
+                  ["day", "inshore", "warn"].forEach(function (kk) { E2.checks.forEach(function (x) { if (x.key === kk) { parts.push({ c: x, kk: kk }); if (x.level > lvl) lvl = x.level; } }); });
+                  if (!parts.length) return;
+                  parts.sort(function (p, q) { return q.c.level - p.c.level; });
+                  var txt2 = parts.map(function (p) { return (p.kk === "inshore" ? "Inshore: " : "") + (p.c.tile || p.c.val); }).join(" · ");
+                  h += '<div class="x-kt" data-l="' + lvl + '"><span>Daylight &amp; forecast</span><b>' + esc(txt2) + "</b></div>";
+                  return;
+                }
                 if (!c) return;
                 var v = c.tile || c.val;
                 if (k === "wind") { var gg = null, ww0 = null; E2.checks.forEach(function (x) { if (x.key === "gust") gg = x; if (x.key === "wind") ww0 = x; }); v = ww0 ? ww0.val.split(",")[0] : v; if (gg) v += " · gusts " + gg.val.replace("up to ", ""); }
